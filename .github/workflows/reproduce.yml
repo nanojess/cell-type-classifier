@@ -1,0 +1,73 @@
+# Optional bit-stable reproducibility gate — OFF BY DEFAULT.
+#
+# Re-runs the baseline experiment end-to-end and asserts that a stable
+# subset of its outputs (the full `metrics.json` plus the config hash and
+# seed from `manifest.json`) matches a committed reference. Timing, git
+# state, host, and interpreter fields are excluded — they vary per run and
+# say nothing about whether the *result* reproduced.
+#
+# Off by default because bit-stable reproducibility is contractually
+# relevant for some engagements and not others (BLAS/threading differences
+# across machines can perturb the last float digits of a model fit). Enable
+# it only when your environment guarantees a deterministic result.
+#
+# To enable:
+#   1. Generate the reference once and commit it:
+#        uv run poe train experiments/001_baseline.yaml
+#        uv run python scripts/check_reproducibility.py --update
+#        git add tests/reproduce_baseline.json
+#        git commit -m "chore: pin baseline reproducibility reference"
+#   2. Turn the workflow on by setting a repository variable
+#      `ENABLE_REPRODUCE` to `true`
+#      (Settings -> Secrets and variables -> Actions -> Variables).
+#      Until then the job below is skipped on every run.
+#
+# All third-party actions are pinned by full 40-char SHA; Dependabot keeps
+# them current.
+---
+name: reproduce
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    name: reproduce 001_baseline
+    # The gate: skipped entirely unless the repo variable is set to "true".
+    if: ${{ vars.ENABLE_REPRODUCE == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        # actions/checkout@v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up uv
+        # astral-sh/setup-uv@v8.2.0
+        uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          python-version: "3.13"
+
+      - name: Install dependencies (uv sync --locked)
+        run: uv sync --locked
+
+      - name: Train the baseline experiment
+        # `actions/checkout` leaves a detached HEAD on pull_request runs,
+        # which trips train's refuse-on-dirty guard; --allow-dirty proceeds.
+        # The manifest records the dirty bit, which the compared subset
+        # deliberately excludes.
+        run: uv run poe train experiments/001_baseline.yaml --allow-dirty
+
+      - name: Assert bit-stable reproducibility
+        run: uv run python scripts/check_reproducibility.py

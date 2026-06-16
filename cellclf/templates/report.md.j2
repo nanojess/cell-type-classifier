@@ -1,0 +1,97 @@
+{# Default Markdown report rendered by `{{ python_toolkit_name }}.reports.render_report`.
+   Inputs (passed in from `render_report`):
+     run_id   — slug of the results directory (str)
+     manifest — parsed `manifest.json` (dict)
+     metrics  — parsed `metrics.json`  (dict)
+     config   — parsed `config.resolved.yaml` (dict)
+     figures  — sorted list of `figures/*.png` filenames (list[str])
+   Per-engagement edits land in the generated repo, not in the upstream
+   template. The template is intentionally defensive about missing or
+   nested values so a half-populated run dir renders something useful
+   instead of crashing. #}
+# {{ run_id }}{% if config.name %} — {{ config.name }}{% endif %}
+
+| | |
+|---|---|
+| **Run ID** | `{{ run_id }}` |
+| **Started** | {{ manifest.started_at }} |
+| **Finished** | {{ manifest.finished_at }} |
+| **Duration** | {{ "%.2fs" | format(manifest.duration_s | float) }} |
+| **Model family** | `{{ config.model_family }}` |
+| **Git** | `{{ manifest.git.sha[:12] }}` on `{{ manifest.git.branch }}`{% if manifest.git.dirty %} *(dirty)*{% endif %} |
+| **Seed** | {{ manifest.seed }} |
+| **Config** | `{{ manifest.config_path }}` |
+
+{% if config.description -%}
+{{ config.description }}
+
+{% endif -%}
+## Metrics
+
+{% if metrics -%}
+| Key | Value |
+|---|---|
+{# Rows iterate in sorted-key order — pinned by tests so a future
+   template edit that drops `| sort` is caught. Container values
+   (dicts / lists, excluding strings) print as their Python repr in
+   a code span; scalars use `%g` for numbers (booleans render as 1/0
+   since `bool` is an int subclass — fine until a metric records a
+   flag), `str()` otherwise. The `mapping`/`sequence` precedence is
+   parenthesised explicitly to avoid relying on Jinja's `and`/`or`
+   binding rules. #}
+{% for key, value in metrics.items() | sort -%}
+| `{{ key }}` | {% if value is mapping or (value is sequence and value is not string) -%}
+`{{ value }}`
+{%- elif value is number -%}
+{{ "%g" | format(value) }}
+{%- else -%}
+{{ value }}
+{%- endif %} |
+{% endfor %}
+{%- else %}
+*No metrics recorded.*
+{%- endif %}
+
+## Figures
+
+{% if figures -%}
+{# Section heading derived from the filename stem. `| title` casefolds
+   acronyms naively (`roc_auc` → "Roc Auc"); the upstream default is
+   deliberately minimal — consultants tailoring the report per
+   engagement typically override this line with an explicit
+   filename → heading lookup, or swap in a custom Jinja filter that
+   respects an acronym allowlist. #}
+{% for figure in figures -%}
+### {{ figure[:-4] | replace("_", " ") | replace("-", " ") | title }}
+
+![{{ figure }}](figures/{{ figure }})
+
+{% endfor -%}
+{%- else %}
+*No figures recorded.*
+{%- endif %}
+
+## Configuration
+
+- **Label:** `{{ config.label }}`
+{% if config.features -%}
+- **Features:** {% for f in config.features %}`{{ f }}`{% if not loop.last %}, {% endif %}{% endfor %}
+{% endif -%}
+- **Model:** `{{ config.model.name or "(none)" }}`
+{% if config.model.params -%}
+- **Hyperparameters:**
+{% for k, v in config.model.params.items() | sort -%}
+  - `{{ k }}`: `{{ v }}`
+{% endfor -%}
+{% endif -%}
+- **Split:** `test_size={{ config.split.test_size }}`
+{% if config.calibration -%}
+- **Calibration:** `{{ config.calibration }}`
+{% endif -%}
+
+## Environment
+
+- **Python:** `{{ manifest.python }}`
+- **Platform:** `{{ manifest.platform }}`
+- **Toolkit:** `{{ manifest.toolkit.name }}` v`{{ manifest.toolkit.version }}`
+- **uv.lock SHA-256:** `{{ manifest.uv_lock_sha256[:12] }}…`

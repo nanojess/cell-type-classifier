@@ -1,0 +1,44 @@
+# Default values deep-merged into every `experiments/NNN_<slug>.yaml` at
+# load time. Per CLAUDE.md's load-bearing decisions: dicts deep-merge,
+# lists replace. A scalar here may be overridden by a list in the
+# experiment file — that list expands to a Cartesian sweep when the key
+# is `seed` or a leaf under `model.params`, and is taken literally on
+# every other field (e.g. `features:`).
+#
+# Edit this file to change defaults that should apply across every
+# experiment in this engagement. One-off overrides belong in the
+# experiment YAML, not here.
+
+# Discriminator. Drives which report template renders.
+model_family: classification
+
+# Human-readable name + description; surface in LOG.md and the report.
+# Kept deliberately generic: this default is inherited by every experiment
+# that doesn't override `description:`, so it must not describe one specific
+# run. The baseline-specific wording lives in `001_baseline.yaml`.
+name: baseline
+description: "Cell Type Classifier experiment."
+
+# Column names against the input frame loaded from `data/`. `label` is the
+# engagement-wide tumor/normal target; `features` are per-experiment (the
+# baseline lists its genes), so the default is empty.
+label: tumor_normal
+features: []
+
+# Train/test split. There is no `random_state` here by design: split
+# seeds come from `seeding.derive(seed, "split")` in the toolkit.
+split:
+  test_size: 0.2
+
+# Model spec. `name` is the sklearn estimator key; there is no sensible
+# default estimator, so this empty placeholder must be overridden in each
+# experiment YAML (an empty name fails at fit time). `params` is a dict
+# whose leaf values may be swept — a list at any leaf expands to the
+# Cartesian product over runs.
+model:
+  name: ""
+  params: {}
+
+# Single root seed. Every downstream RNG seed in the toolkit is derived
+# from this via `seeding.derive(seed, purpose) -> int`.
+seed: 42

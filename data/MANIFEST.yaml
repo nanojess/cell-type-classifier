@@ -1,0 +1,51 @@
+# data/MANIFEST.yaml
+#
+# Authoritative inventory of committed input data files for Cell Type
+# Classifier — anything under `data/processed/` (derived inputs the toolkit
+# reads) or `data/ref/` (committed reference data). MUST list every such file
+# so:
+#
+#   * `poe check-data` can verify on-disk SHA256s against this manifest.
+#   * Any future reader can reconstruct provenance from the repo alone —
+#     including the fetch command, where the data came from, and when.
+#
+# This file is ALWAYS committed. `data/raw/` holds downloaded source data only
+# and stays fully gitignored — it is reproducible via each entry's `fetch:`
+# command, so it is not tracked here. The committed inputs under
+# `data/processed/` and `data/ref/` are what this manifest catalogs.
+#
+# Schema (one entry per file under `files:`):
+#
+#   path:   str   - repo-relative path, e.g. `data/processed/input.csv`.
+#   sha256: str   - hex sha256 of the file at `path`. Compute with
+#                   `sha256sum <path>` (Linux) or `shasum -a 256 <path>` (macOS).
+#   size:   int   - file size in bytes (`wc -c < <path>`).
+#   source: str   - provenance. Free-form, but the canonical forms are
+#                     "<URL>"
+#                     "s3://<bucket>/<key>"
+#                     "client handoff YYYY-MM-DD"
+#   fetch:  str   - optional. Shell command that reproduces `path`
+#                   from `source` (run from the repo root). For a derived
+#                   input, this both downloads the raw source and rebuilds it.
+#
+# Example entry (uncomment and replace for your first input; delete the
+# rest of the example):
+#
+# files:
+#   - path: data/processed/clients_2026q1.csv
+#     sha256: 9af15e2f3c4b1a5e7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c
+#     size: 184312
+#     source: "client handoff 2026-05-12"
+#     fetch: aws s3 cp s3://acme-corp-handoff/clients_2026q1.csv data/raw/clients_2026q1.csv
+
+# Ships with one entry: a small balanced TCGA-BRCA tumor/normal sample committed
+# under `data/processed/input.csv` so `poe train experiments/001_baseline.yaml`
+# runs on a fresh bake. The `fetch:` command (`cellclf download`) re-downloads
+# the full Xena counts matrix into `data/raw/` (gitignored) and rebuilds the
+# subset. Add an entry per additional input as the analysis grows.
+files:
+  - path: data/processed/input.csv
+    sha256: 24aecdcc18e4d9100240787a32e8a56214f0da38c73804c99c463b0cf385f093
+    size: 43919
+    source: "UCSC Xena GDC hub, TCGA-BRCA.star_counts.tsv.gz (log2(count+1)); balanced tumor/normal subset"
+    fetch: cellclf download
