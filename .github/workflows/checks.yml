@@ -1,0 +1,60 @@
+# Generated-project PR gate.
+#
+# Runs `uv run poe check-all` — the full toolchain bar (format, lint, types,
+# tests with the 80% coverage floor, schema check, data-manifest check) — on
+# every pull request and on every push to `main`, across the supported Python
+# matrix (3.12 + 3.13 + 3.14).
+#
+# This is the generated project's primary CI workflow. The optional
+# `reproduce.yml` (off by default) is a separate file that re-runs the
+# baseline end-to-end for bit-stable reproducibility.
+#
+# All third-party actions are pinned by full 40-char SHA, not a moving tag —
+# drift on a tag is a supply-chain risk. Dependabot keeps the SHAs current via
+# PR when a new release lands.
+---
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Cancel any in-flight runs for the same ref when a new commit is pushed, so a
+# fast follow-up push doesn't queue behind a stale run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-all:
+    name: poe check-all (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - name: Checkout
+        # actions/checkout@v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up uv
+        # astral-sh/setup-uv@v8.2.0
+        uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39
+        with:
+          # Cache uv's download + wheel cache keyed on uv.lock so dependency
+          # bumps invalidate cleanly. Dependabot bumps the action SHA itself.
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+          python-version: "${{ matrix.python-version }}"
+
+      - name: Install dependencies (uv sync --locked)
+        run: uv sync --locked
+
+      - name: Run poe check-all
+        run: uv run poe check-all

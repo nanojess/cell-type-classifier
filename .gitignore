@@ -1,0 +1,56 @@
+# Python --------------------------------------------------------------------
+
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+
+# Environments
+.venv/
+.env
+.envrc
+
+# Test / lint caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# OS / editor ---------------------------------------------------------------
+
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Data ----------------------------------------------------------------------
+
+# `data/raw/` holds downloaded source data only — it stays out of Git entirely
+# and is reproducible via each MANIFEST entry's `fetch:` command. The derived
+# inputs the toolkit actually reads live in `data/processed/` and are committed
+# so the quickstart runs on a fresh clone. The MANIFEST is the catalog and is
+# always committed; the .gitkeep markers preserve the empty dirs. To ship
+# another committed input, add a `!data/processed/<filename>` negation below.
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+# The committed sample frame `poe train` reads, registered in data/MANIFEST.yaml.
+# Replace it with the engagement's real processed input as the analysis grows.
+!data/processed/input.csv
+
+# Results -------------------------------------------------------------------
+
+# Per-run intermediate caches (fit models, prediction frames, eval dataframes).
+# Everything else under results/NNN/ — manifest, metrics, figures, report —
+# IS tracked, so the run is recoverable from Git history. Sweeps land under
+# results/<run>/<axis>/<axis>/.../, so `**/` covers both single-level runs
+# and any depth of sweep nesting.
+results/**/intermediate/

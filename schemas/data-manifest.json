@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "DataFile": {
+      "additionalProperties": false,
+      "description": "One committed input file under ``data/processed/`` or ``data/ref/``.\n\n(Downloaded source data under ``data/raw/`` stays gitignored and is\nreproduced via ``fetch:`` rather than tracked here.)\n\nAttributes:\n    path: Repo-relative path, e.g. ``data/processed/input.csv``.\n    sha256: Hex SHA-256 of the file at ``path``. Integrity-checked\n        against the on-disk file by ``scripts/check_data.py``.\n    size: File size in bytes.\n    source: Provenance \u2014 free-form, but canonically a URL,\n        ``s3://<bucket>/<key>``, or ``client handoff YYYY-MM-DD``.\n    fetch: Optional shell command that reproduces ``path`` from\n        ``source`` (run from the repo root).",
+      "properties": {
+        "fetch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional shell command reproducing `path` from `source`.",
+          "title": "Fetch"
+        },
+        "path": {
+          "description": "Repo-relative path to the input file.",
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Hex SHA-256 of the file at `path`.",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size": {
+          "description": "File size in bytes.",
+          "minimum": 0,
+          "title": "Size",
+          "type": "integer"
+        },
+        "source": {
+          "description": "Provenance of the file (URL, bucket, handoff date).",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "size",
+        "source"
+      ],
+      "title": "DataFile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Top-level ``data/MANIFEST.yaml`` document.\n\nAttributes:\n    files: Every tracked input file. Defaults to empty so a manifest\n        with no inputs yet validates \u2014 the first commit may\n        legitimately ship ``files: []``.",
+  "properties": {
+    "files": {
+      "description": "Tracked input files; one entry per file under data/.",
+      "items": {
+        "$ref": "#/$defs/DataFile"
+      },
+      "title": "Files",
+      "type": "array"
+    }
+  },
+  "title": "DataManifest",
+  "type": "object"
+}

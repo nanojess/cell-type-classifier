@@ -1,0 +1,50 @@
+# Baseline experiment. Copy to `experiments/NNN_<slug>.yaml` and edit
+# rather than overwriting this file — `poe train` clobbers the matching
+# `results/NNN_<slug>/` directory on every run, so a fresh NNN slug is
+# the way to keep both runs.
+#
+# Fields not set here inherit from `experiments/_defaults.yaml` via
+# deep merge for dicts (and replacement for lists).
+
+name: baseline
+description: "Logistic-regression baseline: TCGA-BRCA tumor vs. normal."
+
+# Label column: 1 = tumor, 0 = normal, derived from the TCGA sample barcode
+# (see `cellclf download`). Inherited from _defaults.yaml.
+label: tumor_normal
+# The 20 most-variable genes in the shipped sample (Ensembl IDs), selected by
+# `cellclf download`. Replace/extend once the full counts matrix is in place.
+features:
+  - ENSG00000110484.7
+  - ENSG00000124935.4
+  - ENSG00000134184.13
+  - ENSG00000134240.12
+  - ENSG00000153002.12
+  - ENSG00000159763.4
+  - ENSG00000160182.3
+  - ENSG00000162896.6
+  - ENSG00000166509.12
+  - ENSG00000170099.6
+  - ENSG00000171199.11
+  - ENSG00000172551.11
+  - ENSG00000174697.5
+  - ENSG00000181092.10
+  - ENSG00000184811.4
+  - ENSG00000187288.12
+  - ENSG00000196616.14
+  - ENSG00000198650.11
+  - ENSG00000213759.10
+  - ENSG00000244468.1
+
+split:
+  test_size: 0.2
+
+model:
+  name: logistic_regression
+  params:
+    C: 1.0
+    # Unscaled log2 counts need more than the default 100 iterations for lbfgs
+    # to converge on this 20-gene baseline.
+    max_iter: 1000
+
+seed: 42
