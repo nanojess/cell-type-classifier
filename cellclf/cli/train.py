@@ -10,8 +10,9 @@ The run pipeline:
    the experiment YAML at the dict layer (dicts merge, everything else
    replaces), then construct one immutable :class:`ResolvedConfig`.
 3. **Clobber** any existing ``results/NNN/`` directory and recreate it.
-4. Load the input frame from ``data/processed/input.csv`` and validate it
-   against the config-driven Pandera schema.
+4. Load the input frame named by the config's ``input:`` field (default
+   ``data/processed/input.csv``) and validate it against the config-driven
+   Pandera schema.
 5. Fit: train an sklearn classifier named by ``model.name``, optionally
    wrapped in ``CalibratedClassifierCV`` when ``calibration`` is set, on
    a stratified train/test split. Write accuracy, log-loss, and (for
@@ -74,14 +75,6 @@ from cellclf.manifest import (
 from cellclf.schemas import PredictionFrame, input_schema, validate
 
 logger = logging.getLogger(__name__)
-
-#: Conventional input-frame location, relative to the project root. This is a
-#: committed, derived input under ``data/processed/`` (raw downloads live under
-#: ``data/raw/`` and stay gitignored). A small TCGA-BRCA tumor/normal sample
-#: ships here so ``poe train experiments/001_baseline.yaml`` runs out of the
-#: box; replace it with the engagement's real input frame (and register that
-#: file in ``data/MANIFEST.yaml``).
-INPUT_PATH = Path("data") / "processed" / "input.csv"
 
 
 def _fatal(message: str) -> NoReturn:
@@ -708,10 +701,16 @@ def train(config_path: Path, *, allow_dirty: bool = False) -> None:
     if not uv_lock.is_file():
         _fatal(f"{uv_lock} not found; run `uv lock` first so the run pins its environment")
 
-    input_path = project_root / INPUT_PATH
+    # The input frame is named by the experiment config (`input:`), which
+    # defaults to the conventional `data/processed/input.csv`. A relative path
+    # anchors to the project root; an absolute path passes through (pathlib's
+    # `/` discards the left side). `input` is not sweepable, so it's identical
+    # across leaves.
+    input_rel = head_config.input
+    input_path = project_root / input_rel
     if not input_path.is_file():
         _fatal(
-            f"input frame not found at {INPUT_PATH}; place a CSV with a "
+            f"input frame not found at {input_path}; place a CSV with a "
             f"'{head_config.label}' column there (a synthetic sample ships by default)"
         )
     frame = pd.read_csv(input_path)
@@ -721,14 +720,14 @@ def train(config_path: Path, *, allow_dirty: bool = False) -> None:
     missing = [c for c in [head_config.label, *head_config.features] if c not in frame.columns]
     if missing:
         _fatal(
-            f"input frame {INPUT_PATH} is missing column(s) named in the experiment "
+            f"input frame {input_rel} is missing column(s) named in the experiment "
             f"config: {missing}. Check the experiment's `label:`/`features:` against "
             f"the frame's columns."
         )
     frame = validate(frame, input_schema(head_config.label, head_config.features))
     if frame.shape[0] == 0:
         # A header-only frame wedges `train_test_split`; refuse at the boundary.
-        _fatal(f"input frame {INPUT_PATH} has no rows; cannot train")
+        _fatal(f"input frame {input_rel} has no rows; cannot train")
 
     # 4. Clobber + recreate the run directory, then route DEBUG logging
     #    into the run's own log file. The clobber spans the whole

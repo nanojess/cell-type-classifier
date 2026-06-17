@@ -22,11 +22,11 @@ import pytest
 import yaml
 
 from cellclf.cli.train import (
-    INPUT_PATH,
     _deep_merge,
     _expand_sweeps,
     train,
 )
+from cellclf.config import ResolvedConfig
 
 # Synthetic input data, generated in-test per CLAUDE.md ("Generate test
 # data programmatically; do not commit fixtures") and shaped to make the
@@ -111,9 +111,57 @@ def _make_project(root: Path) -> Path:
     return baseline
 
 
-def test_input_path_constant_is_under_data_processed() -> None:
-    """The documented input convention is ``data/processed/input.csv``."""
-    assert str(INPUT_PATH) == str(Path("data") / "processed" / "input.csv")
+def test_input_defaults_to_data_processed() -> None:
+    """The config's ``input`` defaults to the conventional committed sample."""
+    cfg = ResolvedConfig.model_validate(
+        {
+            "name": "t",
+            "model_family": "classification",
+            "label": "y",
+            "split": {"test_size": 0.2},
+            "model": {"name": "logistic_regression"},
+            "seed": 0,
+        }
+    )
+    assert cfg.input == str(Path("data") / "processed" / "input.csv")
+
+
+def test_train_reads_custom_input_path(tmp_path: Path) -> None:
+    """An experiment's ``input:`` points ``train`` at a non-default frame."""
+    config = _make_project(tmp_path)
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
+    # Write the same synthetic frame to an alternate committed path and point
+    # the experiment at it; the default input.csv is left untouched.
+    alt = tmp_path / "data" / "processed" / "input_alt.csv"
+    alt.write_text(_input_csv(cfg["label"], cfg["features"]), encoding="utf-8")
+    config.write_text(
+        config.read_text(encoding="utf-8") + "\ninput: data/processed/input_alt.csv\n",
+        encoding="utf-8",
+    )
+    _commit_all(tmp_path, "custom input")
+    train(config)
+    resolved = yaml.safe_load(
+        (_run_dir(tmp_path) / "config.resolved.yaml").read_text(encoding="utf-8")
+    )
+    assert resolved["input"] == "data/processed/input_alt.csv"
+    assert (_run_dir(tmp_path) / "metrics.json").is_file()
+
+
+def test_train_refuses_missing_custom_input(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A custom ``input:`` pointing at a nonexistent frame bails cleanly."""
+    config = _make_project(tmp_path)
+    config.write_text(
+        config.read_text(encoding="utf-8") + "\ninput: data/processed/nope.csv\n",
+        encoding="utf-8",
+    )
+    _commit_all(tmp_path, "missing custom input")
+    with pytest.raises(SystemExit) as exc:
+        train(config)
+    assert exc.value.code == 1
+    assert "nope.csv" in capsys.readouterr().err
+    assert not (_run_dir(tmp_path) / "manifest.json").exists()
 
 
 # Sweep expansion — pure dict logic, exercised independently of any

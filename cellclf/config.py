@@ -99,6 +99,10 @@ class ResolvedConfig(BaseModel):
             renders.
         label: Label column name against the input frame loaded from
             ``data/``.
+        input: Input-frame path the run trains on, relative to the
+            project root (or absolute). Defaults to the conventional
+            committed sample; set it per experiment to train on a
+            different committed frame.
         features: Feature column names. A literal list, never a sweep
             axis — sweeps are restricted to ``seed`` and leaves under
             ``model.params``.
@@ -120,6 +124,10 @@ class ResolvedConfig(BaseModel):
         description="Discriminator. Drives which report template renders.",
     )
     label: str = Field(description="Label column name against the input frame.")
+    input: str = Field(
+        default="data/processed/input.csv",
+        description="Input-frame path, relative to the project root (or absolute).",
+    )
     features: list[str] = Field(
         default_factory=list,
         description="Feature column names; a literal list, not a sweep axis.",
