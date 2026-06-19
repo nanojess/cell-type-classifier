@@ -1,11 +1,11 @@
-# Generated-project PR gate.
+# PR gate.
 #
 # Runs `uv run poe check-all` — the full toolchain bar (format, lint, types,
 # tests with the 80% coverage floor, schema check, data-manifest check) — on
 # every pull request and on every push to `main`, across the supported Python
 # matrix (3.12 + 3.13 + 3.14).
 #
-# This is the generated project's primary CI workflow. The optional
+# This is the project's primary CI workflow. The optional
 # `reproduce.yml` (off by default) is a separate file that re-runs the
 # baseline end-to-end for bit-stable reproducibility.
 #

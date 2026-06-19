@@ -1,13 +1,12 @@
-{# Default Markdown report rendered by `{{ python_toolkit_name }}.reports.render_report`.
+{# Default Markdown report rendered by `cellclf.reports.render_report`.
    Inputs (passed in from `render_report`):
      run_id   — slug of the results directory (str)
      manifest — parsed `manifest.json` (dict)
      metrics  — parsed `metrics.json`  (dict)
      config   — parsed `config.resolved.yaml` (dict)
      figures  — sorted list of `figures/*.png` filenames (list[str])
-   Per-project edits land in the generated repo, not in the upstream
-   template. The template is intentionally defensive about missing or
-   nested values so a half-populated run dir renders something useful
+   The template is intentionally defensive about missing or nested
+   values so a half-populated run dir renders something useful
    instead of crashing. #}
 # {{ run_id }}{% if config.name %} — {{ config.name }}{% endif %}
 
@@ -55,11 +54,10 @@
 
 {% if figures -%}
 {# Section heading derived from the filename stem. `| title` casefolds
-   acronyms naively (`roc_auc` → "Roc Auc"); the upstream default is
-   deliberately minimal — anyone tailoring the report per
-   project typically overrides this line with an explicit
-   filename → heading lookup, or swap in a custom Jinja filter that
-   respects an acronym allowlist. #}
+   acronyms naively (`roc_auc` → "Roc Auc"); this default is
+   deliberately minimal — tailor it by overriding this line with an
+   explicit filename → heading lookup, or swap in a custom Jinja filter
+   that respects an acronym allowlist. #}
 {% for figure in figures -%}
 ### {{ figure[:-4] | replace("_", " ") | replace("-", " ") | title }}
 
