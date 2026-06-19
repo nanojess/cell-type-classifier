@@ -1,0 +1,21 @@
+{
+  "run_id": "001_baseline",
+  "started_at": "2026-06-18T14:11:28.423969Z",
+  "finished_at": "2026-06-18T14:11:28.617176Z",
+  "duration_s": 0.193207,
+  "git": {
+    "sha": "5e806028825c5ed3adaa33a664d5d7b45b3ec51d",
+    "branch": "fix/exp1-report",
+    "dirty": false
+  },
+  "uv_lock_sha256": "1b92d2b7cbc05a51c3c2a9a3afeb96bcdc41e1e15d902771d7ce7f09416a2417",
+  "python": "3.14.2",
+  "platform": "darwin-arm64",
+  "toolkit": {
+    "name": "cellclf",
+    "version": "0.1.0"
+  },
+  "seed": 42,
+  "config_path": "experiments/001_baseline.yaml",
+  "config_sha256": "aa5cd380690267fd30b65a1ee8c04378e7b38c669b351015074ff5e356923561"
+}
