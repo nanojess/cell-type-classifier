@@ -147,6 +147,22 @@ def test_render_report_orders_metric_rows_by_key(tmp_path: Path) -> None:
     assert alpha < mu < zeta
 
 
+def test_render_report_metrics_table_has_no_blank_row(tmp_path: Path) -> None:
+    """The first metric row immediately follows the header separator.
+
+    Regression: a Jinja comment between the ``|---|---|`` separator and
+    the row loop left a blank line, which Markdown reads as the end of
+    the table — splitting it into a one-row table plus loose text.
+    """
+    run_dir = tmp_path / "results" / "005_metric_table"
+    _write_run_dir(run_dir, metrics={"accuracy": 0.87})
+
+    render_report(run_dir)
+
+    report_md = (run_dir / "report.md").read_text(encoding="utf-8")
+    assert "|---|---|\n| `accuracy`" in report_md
+
+
 def test_render_report_handles_zero_figures(tmp_path: Path) -> None:
     """A run dir without a ``figures/`` subdir renders an empty-figures notice."""
     run_dir = tmp_path / "results" / "003_no_figs"
