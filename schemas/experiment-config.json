@@ -42,7 +42,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Resolved per-run experiment configuration.\n\nThe product of ``experiments/_defaults.yaml`` deep-merged with one\n``experiments/NNN_<slug>.yaml``, with every sweep axis already\nexpanded to a single scalar \u2014 one :class:`ResolvedConfig` per leaf\nrun. Persisted to ``results/NNN/config.resolved.yaml`` so each run\nis recoverable from its results directory alone.\n\nAttributes:\n    name: Short experiment name; surfaces in LOG.md and the report.\n    description: Free-text description; surfaces in the report.\n    model_family: Discriminator. Drives which report template\n        renders.\n    label: Label column name against the input frame loaded from\n        ``data/``.\n    input: Input-frame path the run trains on, relative to the\n        project root (or absolute). Defaults to the conventional\n        committed sample; set it per experiment to train on a\n        different committed frame.\n    features: Feature column names. A literal list, never a sweep\n        axis \u2014 sweeps are restricted to ``seed`` and leaves under\n        ``model.params``.\n    split: Train/test split parameters.\n    model: Estimator selection and hyperparameters.\n    seed: Single root seed. Every downstream RNG seed in the\n        toolkit derives from this via ``seeding.derive``.\n    calibration: Probability calibration method.",
+  "description": "Resolved per-run experiment configuration.\n\nThe product of ``experiments/_defaults.yaml`` deep-merged with one\n``experiments/NNN_<slug>.yaml``, with every sweep axis already\nexpanded to a single scalar \u2014 one :class:`ResolvedConfig` per leaf\nrun. Persisted to ``results/NNN/config.resolved.yaml`` so each run\nis recoverable from its results directory alone.\n\nAttributes:\n    name: Short experiment name; surfaces in LOG.md and the report.\n    description: Free-text description; surfaces in the report.\n    label: Label column name against the input frame loaded from\n        ``data/``.\n    input: Input-frame path the run trains on, relative to the\n        project root (or absolute). Defaults to the conventional\n        committed sample; set it per experiment to train on a\n        different committed frame.\n    features: Feature column names. A literal list, never a sweep\n        axis \u2014 sweeps are restricted to ``seed`` and leaves under\n        ``model.params``.\n    split: Train/test split parameters.\n    model: Estimator selection and hyperparameters.\n    seed: Single root seed. Every downstream RNG seed in the\n        toolkit derives from this via ``seeding.derive``.\n    calibration: Probability calibration method.",
   "properties": {
     "calibration": {
       "anyOf": [
@@ -90,12 +90,6 @@
       "$ref": "#/$defs/ModelConfig",
       "description": "Estimator selection and hyperparameters."
     },
-    "model_family": {
-      "const": "classification",
-      "description": "Discriminator. Drives which report template renders.",
-      "title": "Model Family",
-      "type": "string"
-    },
     "name": {
       "description": "Short experiment name.",
       "title": "Name",
@@ -113,7 +107,6 @@
   },
   "required": [
     "name",
-    "model_family",
     "label",
     "split",
     "model",

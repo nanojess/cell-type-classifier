@@ -17,7 +17,6 @@ from cellclf.config import (
 def _classification_kwargs(**overrides: Any) -> dict[str, Any]:
     base: dict[str, Any] = {
         "name": "baseline",
-        "model_family": "classification",
         "label": "target",
         "features": ["f1", "f2"],
         "split": {"test_size": 0.2},
@@ -36,7 +35,6 @@ def _classification_kwargs(**overrides: Any) -> dict[str, Any]:
 def test_classification_happy_path() -> None:
     """Minimal classification config validates and exposes the fields."""
     cfg = ResolvedConfig(**_classification_kwargs(calibration="sigmoid"))
-    assert cfg.model_family == "classification"
     assert cfg.split.test_size == 0.2
     assert cfg.model.name == "logistic_regression"
     assert cfg.model.params == {"C": 1.0}
@@ -77,10 +75,10 @@ def test_test_size_out_of_range_rejected() -> None:
         SplitConfig(test_size=-0.1)
 
 
-def test_invalid_model_family_rejected() -> None:
-    """Only the declared families are accepted."""
+def test_invalid_calibration_rejected() -> None:
+    """Only the declared calibration methods are accepted."""
     with pytest.raises(ValidationError):
-        ResolvedConfig(**_classification_kwargs(model_family="ranking"))
+        ResolvedConfig(**_classification_kwargs(calibration="bogus"))
 
 
 # ---------------------------------------------------------------------
@@ -114,7 +112,7 @@ def test_model_config_is_frozen() -> None:
 # ---------------------------------------------------------------------
 
 
-def test_json_schema_emits_family_enum() -> None:
+def test_json_schema_emits_schema_dict() -> None:
     """`ResolvedConfig.model_json_schema()` produces a parseable schema dict.
 
     The build-time JSON Schema emission for `check-jsonschema` relies on
@@ -123,10 +121,5 @@ def test_json_schema_emits_family_enum() -> None:
     """
     schema = ResolvedConfig.model_json_schema()
     assert isinstance(schema, dict)
-    # The top-level discriminator field is present in the schema.
-    assert "model_family" in schema["properties"]
-    # The literal value matches the declared family set. Pydantic may
-    # represent a single-value Literal as `const` rather than `enum`.
-    family_schema = schema["properties"]["model_family"]
-    values = set(family_schema.get("enum", [])) or {family_schema.get("const")}
-    assert values == {"classification"}
+    # The required `label` field surfaces in the emitted schema.
+    assert "label" in schema["properties"]

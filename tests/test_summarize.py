@@ -55,7 +55,6 @@ def _write_run(
     config = {
         "name": "baseline",
         "description": "",
-        "model_family": "classification",
         "label": "target",
         "features": ["x1", "x2"],
         "split": {"test_size": 0.2},

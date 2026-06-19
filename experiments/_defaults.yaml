@@ -6,11 +6,8 @@
 # every other field (e.g. `features:`).
 #
 # Edit this file to change defaults that should apply across every
-# experiment in this engagement. One-off overrides belong in the
+# experiment in this analysis. One-off overrides belong in the
 # experiment YAML, not here.
-
-# Discriminator. Drives which report template renders.
-model_family: classification
 
 # Human-readable name + description; surface in LOG.md and the report.
 # Kept deliberately generic: this default is inherited by every experiment
@@ -20,7 +17,7 @@ name: baseline
 description: "Cell Type Classifier experiment."
 
 # Column names against the input frame loaded from `data/`. `label` is the
-# engagement-wide tumor/normal target; `features` are per-experiment (the
+# analysis-wide tumor/normal target; `features` are per-experiment (the
 # baseline lists its genes), so the default is empty.
 label: tumor_normal
 features: []

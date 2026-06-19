@@ -4,7 +4,7 @@ Classify cell types from RNAseq counts
 
 Guidance for [Claude Code](https://claude.ai/code) working in this repository.
 This is a self-contained statistical-modeling analysis repository for
-**nanojess** (`model_family: classification`). The repository itself is the
+**nanojess** — a binary-classification analysis. The repository itself is the
 unit of work and of reproducibility — every experiment is recoverable from
 this directory alone.
 
@@ -34,10 +34,9 @@ from TCGA-BRCA RNAseq counts.**
   Variance-based gene selection over the whole sample is a convenience, not a
   leakage-safe feature-selection protocol.
 
-This analysis is configured for `model_family: classification`. The
-config schema is a single `ResolvedConfig`; `model_family` is its discriminator.
-`model.name` selects a classification estimator, and the optional `calibration`
-block is meaningful only for this family.
+This is a classification analysis. The config schema is a single
+`ResolvedConfig`; `model.name` selects a classification estimator, and the
+optional `calibration` block tunes probability calibration.
 
 ## Orientation
 
@@ -145,6 +144,6 @@ than reasoning about specific thresholds, which can drift.
   bug fixes need a regression test that would have caught the bug. Generate
   test data programmatically — do not commit fixture files.
 
-These Git norms are **engagement-tunable**: if nanojess mandates a
-different branch-naming scheme, merge strategy, or review process, follow the
-client's convention and note the deviation here.
+These Git norms are **project-tunable**: if your project mandates a
+different branch-naming scheme, merge strategy, or review process, follow that
+convention and note the deviation here.

@@ -23,7 +23,7 @@
 #   source: str   - provenance. Free-form, but the canonical forms are
 #                     "<URL>"
 #                     "s3://<bucket>/<key>"
-#                     "client handoff YYYY-MM-DD"
+#                     "collaborator handoff YYYY-MM-DD"
 #   fetch:  str   - optional. Shell command that reproduces `path`
 #                   from `source` (run from the repo root). For a derived
 #                   input, this both downloads the raw source and rebuilds it.
@@ -32,11 +32,11 @@
 # rest of the example):
 #
 # files:
-#   - path: data/processed/clients_2026q1.csv
+#   - path: data/processed/cohort_2026q1.csv
 #     sha256: 9af15e2f3c4b1a5e7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c
 #     size: 184312
-#     source: "client handoff 2026-05-12"
-#     fetch: aws s3 cp s3://acme-corp-handoff/clients_2026q1.csv data/raw/clients_2026q1.csv
+#     source: "collaborator handoff 2026-05-12"
+#     fetch: aws s3 cp s3://example-bucket/cohort_2026q1.csv data/raw/cohort_2026q1.csv
 
 # Ships with one entry: a small balanced TCGA-BRCA tumor/normal sample committed
 # under `data/processed/input.csv` so `poe train experiments/001_baseline.yaml`

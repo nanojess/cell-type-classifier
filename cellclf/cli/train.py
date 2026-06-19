@@ -442,8 +442,7 @@ def _train_classification(
     The returned dict is what ``train`` writes to ``metrics.json``.
 
     Args:
-        config: Resolved experiment config; ``model_family`` is
-            ``"classification"``.
+        config: Resolved experiment config.
         frame: Validated input frame (label + features).
         results_dir: ``results/NNN/`` directory for this run.
 
@@ -460,7 +459,7 @@ def _train_classification(
     """
     if not config.features:
         _fatal(
-            f"model_family='classification' requires at least one entry in "
+            f"training requires at least one entry in "
             f"`features:`; '{config.label}' is the label column. Edit "
             f"{config.name!r}'s experiment YAML to list feature column names."
         )
@@ -501,7 +500,7 @@ def _train_classification(
     y_pred = estimator.predict(x_test)
 
     # Metrics carry the *fitted result* only — the experiment identity
-    # (model_family, model_name, label, calibration) lives in
+    # (model_name, label, calibration) lives in
     # config.resolved.yaml and isn't duplicated here.
     metrics: dict[str, Any] = {
         "n_train": len(y_train),
@@ -530,7 +529,7 @@ def _train_classification(
     #
     # `.astype(float)` assumes model-space numeric labels (integer class
     # indices) — matching `PredictionFrame`'s float contract. A future
-    # engagement with string class labels would need to encode them before
+    # analysis with string class labels would need to encode them before
     # this cast; today the example task is binary 0/1, so the cast is safe.
     predictions = pd.DataFrame(
         {
@@ -640,7 +639,7 @@ def train(config_path: Path, *, allow_dirty: bool = False) -> None:
         SystemExit: With code ``1`` on any precondition failure — a
             dirty work tree without ``--allow-dirty``, a non-git
             directory, a missing ``uv.lock`` or input frame, an invalid
-            config, an empty sweep axis, or an unsupported ``model_family``.
+            config, or an empty sweep axis.
     """
     config_path = Path(config_path)
     project_root = config_path.resolve().parent.parent
@@ -689,10 +688,8 @@ def train(config_path: Path, *, allow_dirty: bool = False) -> None:
     except (FileNotFoundError, ValueError, ValidationError) as exc:
         _fatal(f"could not load experiment config {config_path}: {exc}")
 
-    # `model_family`, `label`, and `features` are not sweepable, so they
-    # are identical across leaves — read them off the first. The
-    # `ModelFamily` Literal already constrained the family to a trained
-    # path at config-validation time.
+    # `label` and `features` are not sweepable, so they are identical
+    # across leaves — read them off the first.
     head_config = resolved_leaves[0][0]
 
     # 3. Remaining preconditions, checked before the clobber so a
@@ -741,9 +738,8 @@ def train(config_path: Path, *, allow_dirty: bool = False) -> None:
 
     setup_logging(results_dir / "run.log")
     logger.info(
-        "training run %s (model_family=%s, %d leaf run(s))",
+        "training run %s (%d leaf run(s))",
         run_id,
-        head_config.model_family,
         len(resolved_leaves),
     )
     logger.debug("project root: %s", project_root)

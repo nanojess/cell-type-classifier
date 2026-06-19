@@ -18,10 +18,6 @@ from cellclf.reports import (
     render_report,
 )
 
-#: Model family this project was instantiated for. Drives the
-#: family-specific default metrics shape below.
-_MODEL_FAMILY = "classification"
-
 
 def _write_run_dir(
     run_dir: Path,
@@ -59,12 +55,11 @@ def _write_run_dir(
     config: dict[str, object] = {
         "name": "baseline",
         "description": "Smoke-test baseline used by the report test.",
-        "model_family": _MODEL_FAMILY,
         "label": "target",
         "features": ["x1", "x2"],
         "split": {"test_size": 0.2},
         "model": {
-            "name": "" if _MODEL_FAMILY == "none" else "logistic_regression",
+            "name": "logistic_regression",
             "params": {},
         },
         "seed": 42,
@@ -76,13 +71,7 @@ def _write_run_dir(
         yaml.safe_dump(config, sort_keys=False), encoding="utf-8"
     )
 
-    default_metrics: dict[str, object]
-    if _MODEL_FAMILY == "none":
-        default_metrics = {"mean": 1.23, "std": 0.45}
-    elif _MODEL_FAMILY == "classification":
-        default_metrics = {"accuracy": 0.87, "roc_auc": 0.93}
-    else:
-        default_metrics = {"r2": 0.71, "mse": 0.15}
+    default_metrics: dict[str, object] = {"accuracy": 0.87, "roc_auc": 0.93}
     chosen_metrics = metrics if metrics is not None else default_metrics
     (run_dir / "metrics.json").write_text(json.dumps(chosen_metrics, indent=2), encoding="utf-8")
 
@@ -108,7 +97,6 @@ def test_render_report_writes_report_md(tmp_path: Path) -> None:
 
     report_md = (run_dir / "report.md").read_text(encoding="utf-8")
     assert "001_baseline" in report_md
-    assert _MODEL_FAMILY in report_md
     assert "label_distribution" in report_md.lower()
     assert "0123456789ab" in report_md
 
@@ -232,7 +220,7 @@ def test_render_report_rejects_non_mapping_config(tmp_path: Path) -> None:
 def test_render_report_rejects_empty_config(tmp_path: Path) -> None:
     """An empty ``config.resolved.yaml`` mapping (``{}``) is rejected.
 
-    A resolved config always defines at least ``model_family``; accepting
+    A resolved config always defines at least a ``name``; accepting
     an empty mapping would render a half-empty report that looks like a
     successful run. Counterpart to the non-mapping check above.
     """

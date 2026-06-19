@@ -6,8 +6,8 @@
 # state, host, and interpreter fields are excluded — they vary per run and
 # say nothing about whether the *result* reproduced.
 #
-# Off by default because bit-stable reproducibility is contractually
-# relevant for some engagements and not others (BLAS/threading differences
+# Off by default because bit-stable reproducibility is
+# relevant for some projects and not others (BLAS/threading differences
 # across machines can perturb the last float digits of a model fit). Enable
 # it only when your environment guarantees a deterministic result.
 #

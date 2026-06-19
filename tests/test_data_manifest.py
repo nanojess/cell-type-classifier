@@ -48,7 +48,7 @@ def test_manifest_with_entries() -> None:
 
 
 def test_empty_manifest_defaults_to_no_files() -> None:
-    """`files` defaults to empty so a fresh engagement validates."""
+    """`files` defaults to empty so a fresh project validates."""
     assert DataManifest().files == []
 
 

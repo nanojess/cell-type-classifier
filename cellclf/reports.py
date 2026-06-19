@@ -55,8 +55,8 @@ def _read_yaml(path: Path) -> dict[str, Any]:
     """Parse ``path`` as YAML and return its top-level mapping.
 
     Rejects ``None`` (empty file), non-mapping payloads, and the empty
-    mapping ``{}`` — a valid resolved config always has at least
-    ``model_family``, so silently accepting an empty config would let a
+    mapping ``{}`` — a valid resolved config always has at least a
+    ``name``, so silently accepting an empty config would let a
     half-empty report look like a successful render.
     """
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -66,7 +66,7 @@ def _read_yaml(path: Path) -> dict[str, Any]:
         )
     if not data:
         raise ValueError(
-            f"{path} is an empty mapping; a resolved config must define at least `model_family`."
+            f"{path} is an empty mapping; a resolved config must define at least `name`."
         )
     return data
 
@@ -106,7 +106,7 @@ def _build_context(run_dir: Path) -> dict[str, Any]:
     Raises:
         FileNotFoundError: If ``run_dir`` is missing any of the three
             required files. The diagnostic names the specific file so
-            the consultant can recover (e.g. by re-running ``train``).
+            the user can recover (e.g. by re-running ``train``).
     """
     manifest_path = run_dir / _MANIFEST_FILE
     metrics_path = run_dir / _METRICS_FILE

@@ -2,7 +2,7 @@
 
 Classify cell types from RNAseq counts
 
-A self-contained statistical-modeling analysis repository for **nanojess**. The repo itself is the unit of work and reproducibility — every experiment is recoverable from this directory alone.
+A self-contained statistical-modeling analysis repository. The repo itself is the unit of work and reproducibility — every experiment is recoverable from this directory alone.
 
 ## Quick start
 
@@ -61,7 +61,7 @@ cell-type-classifier/
 
 `.github/workflows/checks.yml` runs `uv run poe check-all` on every pull request and on every push to `main`, across Python 3.12, 3.13, and 3.14. It is the same gate you run locally before each commit. All third-party actions are pinned by commit SHA.
 
-`.github/workflows/reproduce.yml` is a second, **optional** workflow (off by default) that re-runs `001_baseline.yaml` end-to-end and asserts a stable subset of its output — the full `metrics.json` plus the config hash and seed from `manifest.json` — matches a committed reference. Enable it per engagement when bit-stable reproducibility is contractually relevant:
+`.github/workflows/reproduce.yml` is a second, **optional** workflow (off by default) that re-runs `001_baseline.yaml` end-to-end and asserts a stable subset of its output — the full `metrics.json` plus the config hash and seed from `manifest.json` — matches a committed reference. Enable it when bit-stable reproducibility matters for your use:
 
 ```bash
 # 1. Generate the reference once and commit it.
