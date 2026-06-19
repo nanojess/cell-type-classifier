@@ -38,7 +38,7 @@
    since `bool` is an int subclass — fine until a metric records a
    flag), `str()` otherwise. The `mapping`/`sequence` precedence is
    parenthesised explicitly to avoid relying on Jinja's `and`/`or`
-   binding rules. #}
+   binding rules. -#}
 {% for key, value in metrics.items() | sort -%}
 | `{{ key }}` | {% if value is mapping or (value is sequence and value is not string) -%}
 `{{ value }}`
