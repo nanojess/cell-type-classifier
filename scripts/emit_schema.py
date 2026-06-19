@@ -1,7 +1,7 @@
 """Emit / verify the project's committed JSON Schemas.
 
-Two Pydantic models are the single source of truth for the YAML the
-generated project validates statically:
+Two Pydantic models are the single source of truth for the YAML this
+project validates statically:
 
 * ``cellclf.config.ResolvedConfig`` → ``schemas/experiment-config.json``,
   validated against ``experiments/_defaults.yaml`` by ``check-jsonschema``.

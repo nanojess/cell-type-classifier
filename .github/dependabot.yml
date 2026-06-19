@@ -1,15 +1,13 @@
-# Dependabot config for the generated project.
+# Dependabot config for this project.
 #
-# Mirrors the template repo's own `.github/dependabot.yml`, so a generated
-# repo keeps its pinned action SHAs and `uv.lock` current from day one:
+# Keeps the pinned action SHAs and `uv.lock` current:
 #   * GitHub Actions SHAs used by `checks.yml` (and the optional
 #     `reproduce.yml`) — both pin actions by full SHA, and Dependabot bumps the
 #     pin via PR when a new release lands.
 #   * Python dependencies resolved into `uv.lock`.
 #
 # One grouped PR per ecosystem per week; `rebase-strategy: auto` keeps an open
-# PR rebased on `main`. This file carries no project-specific values, so it is
-# copied verbatim (no `.jinja` suffix), like `checks.yml` and `reproduce.yml`.
+# PR rebased on `main`.
 version: 2
 updates:
   - package-ecosystem: "github-actions"

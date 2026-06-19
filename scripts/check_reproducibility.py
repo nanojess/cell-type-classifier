@@ -25,7 +25,7 @@ contract):
   mode gives rather than raising.
 
 Self-contained — no toolkit import — so ``python scripts/...`` runs without
-the toolkit package on ``sys.path`` (the generated project is not installed
+the toolkit package on ``sys.path`` (this project is not installed
 as a distribution).
 """
 
