@@ -5,7 +5,7 @@
      metrics  — parsed `metrics.json`  (dict)
      config   — parsed `config.resolved.yaml` (dict)
      figures  — sorted list of `figures/*.png` filenames (list[str])
-   Per-engagement edits land in the generated repo, not in the upstream
+   Per-project edits land in the generated repo, not in the upstream
    template. The template is intentionally defensive about missing or
    nested values so a half-populated run dir renders something useful
    instead of crashing. #}
@@ -17,7 +17,6 @@
 | **Started** | {{ manifest.started_at }} |
 | **Finished** | {{ manifest.finished_at }} |
 | **Duration** | {{ "%.2fs" | format(manifest.duration_s | float) }} |
-| **Model family** | `{{ config.model_family }}` |
 | **Git** | `{{ manifest.git.sha[:12] }}` on `{{ manifest.git.branch }}`{% if manifest.git.dirty %} *(dirty)*{% endif %} |
 | **Seed** | {{ manifest.seed }} |
 | **Config** | `{{ manifest.config_path }}` |
@@ -57,8 +56,8 @@
 {% if figures -%}
 {# Section heading derived from the filename stem. `| title` casefolds
    acronyms naively (`roc_auc` → "Roc Auc"); the upstream default is
-   deliberately minimal — consultants tailoring the report per
-   engagement typically override this line with an explicit
+   deliberately minimal — anyone tailoring the report per
+   project typically overrides this line with an explicit
    filename → heading lookup, or swap in a custom Jinja filter that
    respects an acronym allowlist. #}
 {% for figure in figures -%}

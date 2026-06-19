@@ -43,7 +43,7 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 # The committed sample frame `poe train` reads, registered in data/MANIFEST.yaml.
-# Replace it with the engagement's real processed input as the analysis grows.
+# Replace it with your real processed input as the analysis grows.
 !data/processed/input.csv
 
 # Results -------------------------------------------------------------------

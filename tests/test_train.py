@@ -116,7 +116,6 @@ def test_input_defaults_to_data_processed() -> None:
     cfg = ResolvedConfig.model_validate(
         {
             "name": "t",
-            "model_family": "classification",
             "label": "y",
             "split": {"test_size": 0.2},
             "model": {"name": "logistic_regression"},
@@ -164,9 +163,9 @@ def test_train_refuses_missing_custom_input(
     assert not (_run_dir(tmp_path) / "manifest.json").exists()
 
 
-# Sweep expansion — pure dict logic, exercised independently of any
-# model_family. A list on `seed` or a leaf under `model.params` is a sweep
-# axis; lists anywhere else stay literal (CLAUDE.md load-bearing decision).
+# Sweep expansion — pure dict logic. A list on `seed` or a leaf under
+# `model.params` is a sweep axis; lists anywhere else stay literal
+# (CLAUDE.md load-bearing decision).
 
 
 def test_expand_no_sweep_is_single_leaf() -> None:
@@ -237,8 +236,7 @@ def test_expand_rejects_empty_sweep_axis() -> None:
 def test_train_refuses_on_dirty_tree(tmp_path: Path) -> None:
     """An untracked file makes the tree dirty → ``train`` bails (no results written).
 
-    The guard runs before any family-specific work, so it holds for
-    every ``model_family``.
+    The guard runs before any training work, so it always holds.
     """
     config = _make_project(tmp_path)
     (tmp_path / "scratch.txt").write_text("uncommitted\n", encoding="utf-8")
@@ -324,7 +322,7 @@ def test_train_classification_metrics_keys_and_ranges(tmp_path: Path) -> None:
     assert metrics["log_loss"] >= 0.0
     assert 0.5 <= metrics["roc_auc"] <= 1.0
     # Experiment identity lives in config.resolved.yaml, not duplicated here.
-    assert not ({"model_family", "model_name", "label", "calibration"} & metrics.keys())
+    assert not ({"model_name", "label", "calibration"} & metrics.keys())
 
 
 def test_train_classification_refuses_empty_features(tmp_path: Path) -> None:

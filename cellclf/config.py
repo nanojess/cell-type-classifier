@@ -10,7 +10,7 @@ post-construction"). Sweep expansion happens at the dict layer
 BEFORE :class:`ResolvedConfig` is constructed — one immutable
 ``ResolvedConfig`` per leaf run.
 
-This engagement is classification-only, so the schema is a single flat
+This analysis is classification-only, so the schema is a single flat
 :class:`ResolvedConfig` with no cross-field validator. ``calibration``
 is always meaningful here and is applied unconditionally by ``train``;
 there is no rule restricting it to a subset of families (there is only
@@ -30,11 +30,6 @@ from __future__ import annotations
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
-
-#: The model families this toolkit trains. A single-value ``Literal``
-#: today (this engagement is classification-only); add a family here
-#: when one lands.
-ModelFamily = Literal["classification"]
 
 #: Probability-calibration methods supported by sklearn's
 #: ``CalibratedClassifierCV``. Constrained to a Literal so the JSON
@@ -95,8 +90,6 @@ class ResolvedConfig(BaseModel):
     Attributes:
         name: Short experiment name; surfaces in LOG.md and the report.
         description: Free-text description; surfaces in the report.
-        model_family: Discriminator. Drives which report template
-            renders.
         label: Label column name against the input frame loaded from
             ``data/``.
         input: Input-frame path the run trains on, relative to the
@@ -119,9 +112,6 @@ class ResolvedConfig(BaseModel):
     description: str = Field(
         default="",
         description="Free-text description surfaced in the report.",
-    )
-    model_family: ModelFamily = Field(
-        description="Discriminator. Drives which report template renders.",
     )
     label: str = Field(description="Label column name against the input frame.")
     input: str = Field(

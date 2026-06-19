@@ -47,7 +47,7 @@ def input_schema(label: str, features: Sequence[str]) -> pa.DataFrameSchema:
     feature values pass through to downstream imputation). It is **non-strict**
     so unused columns (row ids, timestamps, candidate features) pass through
     untouched, and dtypes are left unconstrained because they vary by
-    engagement; tighten per project by composing onto the returned schema.
+    project; tighten per project by composing onto the returned schema.
 
     Args:
         label: Name of the label column. Must not also appear in ``features``.

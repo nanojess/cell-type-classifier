@@ -43,7 +43,7 @@ class DataFile(BaseModel):
             against the on-disk file by ``scripts/check_data.py``.
         size: File size in bytes.
         source: Provenance — free-form, but canonically a URL,
-            ``s3://<bucket>/<key>``, or ``client handoff YYYY-MM-DD``.
+            ``s3://<bucket>/<key>``, or ``collaborator handoff YYYY-MM-DD``.
         fetch: Optional shell command that reproduces ``path`` from
             ``source`` (run from the repo root).
     """
