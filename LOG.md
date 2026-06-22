@@ -11,6 +11,29 @@ Each entry should answer:
 
 ---
 
+## 004_scaling — 2026-06-22 — scaled seed × C sweep
+
+**Hypothesis.** exp003 showed that on *unscaled* log2 counts the held-out
+log-loss balloons (and grows erratic) as `C` rises — the fingerprint of a few
+large-magnitude genes dominating a lightly-penalized fit. Standardizing every
+feature to zero mean / unit variance should remove that magnitude advantage, so
+I expect: (1) the steep log-loss-vs-`C` gradient to flatten dramatically — the
+high-`C` blow-up (mean 0.71 ± 0.55 at `C=10`) should shrink toward the
+low-`C` values; (2) AUC/accuracy to stay broadly similar (the genes were
+already separable), possibly nudging up at high `C`; (3) the best-`C` choice to
+become far less consequential once scaling does the regularizing.
+
+**Change.** New `scale_features` config flag (StandardScaler→estimator pipeline,
+fit inside train/calibration folds only — leakage-safe). `experiments/004_scaling.yaml`
+is identical to `003_seed_sweep` (same genes, split, 6 seeds, 4 `C` values) with
+`scale_features: true`, giving a direct scaled-vs-unscaled A/B over 24 leaves.
+
+**Result.** _(pending — fill in from `results/004_scaling/` after `poe train`)_
+
+**Interpretation / next steps.** _(pending)_
+
+---
+
 ## 003_seed_sweep — 2026-06-22 — seed × C sweep
 
 **Hypothesis.** exp002 found regularization helping monotonically (`C=0.01`
