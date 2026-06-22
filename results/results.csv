@@ -1,0 +1,2 @@
+run_id,run_path,model_name,seed,started_at,duration_s,git_sha,git_dirty,config_path,accuracy,log_loss,n_classes,n_test,n_train,roc_auc
+001_baseline,001_baseline,logistic_regression,42,2026-06-18T14:11:28.423969Z,0.193207,5e806028825c5ed3adaa33a664d5d7b45b3ec51d,false,experiments/001_baseline.yaml,0.913043,0.341773,2,46,180,0.971645
