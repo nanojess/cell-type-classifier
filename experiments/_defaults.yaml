@@ -39,3 +39,9 @@ model:
 # Single root seed. Every downstream RNG seed in the toolkit is derived
 # from this via `seeding.derive(seed, purpose) -> int`.
 seed: 42
+
+# Standardize features (zero mean, unit variance) inside the fitted
+# pipeline before the estimator, fit on train folds only so it stays
+# leakage-safe under calibration. Default false: features are left
+# unscaled (the analysis-wide default per CLAUDE.md). Not a sweep axis.
+scale_features: false
