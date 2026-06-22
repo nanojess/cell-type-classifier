@@ -11,6 +11,27 @@ Each entry should answer:
 
 ---
 
+## 002_c_sweep — 2026-06-22 — regularization sweep on C
+
+**Hypothesis.** The 001 baseline already hits ROC AUC 0.972 on the easy
+balanced 113/113 draw, so the 20 genes are near-linearly separable and `C` is
+not where the signal is. I expect AUC to stay high and roughly flat across
+`C ∈ {0.01, 0.1, 1.0, 10.0}`, with at most a small dip at the heavily
+regularized end (`C=0.01`). If even `C=0.01` barely moves the metrics, tuning
+regularization on this sample is not worthwhile and effort belongs on the full
+imbalanced cohort instead.
+
+**Change.** `experiments/002_c_sweep.yaml` — identical to `001_baseline` (same
+20 genes, `test_size=0.2`, `seed=42`) except `model.params.C` is a list, which
+expands to a 4-run Cartesian sweep. `C=1.0` reproduces 001 exactly and serves
+as a regression check on the sweep machinery.
+
+**Result.** _(pending — fill in from `results/002_c_sweep/` after `poe train`)_
+
+**Interpretation / next steps.** _(pending)_
+
+---
+
 ## 001_baseline — 2026-06-18 — logistic-regression baseline
 
 **Hypothesis.** A plain logistic regression on the 20 most-variable genes
