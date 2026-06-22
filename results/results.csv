@@ -1,2 +1,6 @@
 run_id,run_path,model_name,seed,started_at,duration_s,git_sha,git_dirty,config_path,accuracy,log_loss,n_classes,n_test,n_train,roc_auc
 001_baseline,001_baseline,logistic_regression,42,2026-06-18T14:11:28.423969Z,0.193207,5e806028825c5ed3adaa33a664d5d7b45b3ec51d,false,experiments/001_baseline.yaml,0.913043,0.341773,2,46,180,0.971645
+002_c_sweep,002_c_sweep/C-0.01,logistic_regression,42,2026-06-22T19:59:17.069979Z,0.197497,4a81ded337f4a94fa6c654171f6d940f69ca0126,false,experiments/002_c_sweep.yaml,0.934783,0.147653,2,46,180,0.990548
+002_c_sweep,002_c_sweep/C-0.1,logistic_regression,42,2026-06-22T19:59:17.270326Z,0.111493,4a81ded337f4a94fa6c654171f6d940f69ca0126,false,experiments/002_c_sweep.yaml,0.934783,0.175916,2,46,180,0.984877
+002_c_sweep,002_c_sweep/C-1.0,logistic_regression,42,2026-06-22T19:59:17.382956Z,0.118418,4a81ded337f4a94fa6c654171f6d940f69ca0126,false,experiments/002_c_sweep.yaml,0.913043,0.341773,2,46,180,0.971645
+002_c_sweep,002_c_sweep/C-10.0,logistic_regression,42,2026-06-22T19:59:17.502458Z,0.119074,4a81ded337f4a94fa6c654171f6d940f69ca0126,false,experiments/002_c_sweep.yaml,0.891304,0.742273,2,46,180,0.964083

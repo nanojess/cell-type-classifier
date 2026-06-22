@@ -1,0 +1,21 @@
+{
+  "run_id": "002_c_sweep",
+  "started_at": "2026-06-22T19:59:17.382956Z",
+  "finished_at": "2026-06-22T19:59:17.501374Z",
+  "duration_s": 0.118418,
+  "git": {
+    "sha": "4a81ded337f4a94fa6c654171f6d940f69ca0126",
+    "branch": "feat/exp002-c-sweep",
+    "dirty": false
+  },
+  "uv_lock_sha256": "864a8680254d129d6e14a96648ceeb3fd8ebba3f137ce1a6c7b6919ecb9df1a9",
+  "python": "3.14.2",
+  "platform": "darwin-arm64",
+  "toolkit": {
+    "name": "cellclf",
+    "version": "0.1.0"
+  },
+  "seed": 42,
+  "config_path": "experiments/002_c_sweep.yaml",
+  "config_sha256": "172a58ca890fd646139ac36fe5d09bf9f5ff67cc28625ab6991f158f7acc397e"
+}
