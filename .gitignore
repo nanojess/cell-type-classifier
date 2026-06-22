@@ -54,3 +54,6 @@ data/processed/*
 # results/<run>/<axis>/<axis>/.../, so `**/` covers both single-level runs
 # and any depth of sweep nesting.
 results/**/intermediate/
+
+# Personal local agent guardrails (untracked)
+CLAUDE.local.md
