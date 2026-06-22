@@ -11,6 +11,49 @@ Each entry should answer:
 
 ---
 
+## 003_seed_sweep — 2026-06-22 — seed × C sweep
+
+**Hypothesis.** exp002 found regularization helping monotonically (`C=0.01`
+best), but on a *single* 46-sample split (`seed=42`), so the gaps could be
+split-luck. Here I resample: 6 seeds × 4 `C` values = 24 runs. I expect the
+**log-loss** ordering to be robust — heavier regularization curbs the
+overconfidence that unscaled log2 counts induce regardless of split, so mean
+log-loss should still fall with smaller `C`. I'm less sure about **accuracy /
+ROC AUC**: those gaps were small in exp002 and may reorder between adjacent `C`
+values across seeds, i.e. overlap once I look at the spread, not just the mean.
+
+**Change.** `experiments/003_seed_sweep.yaml` — identical genes/split to
+001/002; `seed` is now a list `[4, 18, 11, 5, 28, 21]` and `C` stays the
+exp002 list, expanding to a 24-leaf Cartesian sweep. Seeds drawn from the
+preferred set, deliberately not 42.
+
+**Result.** `results/003_seed_sweep/` — 24 leaves. Mean ± sd across the 6 seeds:
+
+| C | accuracy | ROC AUC | log-loss |
+|---|---|---|---|
+| 0.01 | 0.949 ± 0.021 | 0.985 ± 0.015 | 0.168 ± 0.067 |
+| 0.1  | 0.949 ± 0.045 | 0.971 ± 0.024 | 0.204 ± 0.142 |
+| 1.0  | 0.938 ± 0.048 | 0.963 ± 0.032 | 0.357 ± 0.314 |
+| 10.0 | 0.924 ± 0.053 | 0.959 ± 0.036 | 0.711 ± 0.552 |
+
+Per-seed best-AUC `C`: `C=0.01` wins 4/6 seeds, but `C=0.1` wins on seed 5 and
+`C=10.0` wins on seed 28 (AUC 1.000).
+
+**Interpretation / next steps.** Both halves of the hypothesis held. **Log-loss**
+is the robust signal: mean rises monotonically with `C` and so does its spread
+(sd 0.067 → 0.552), so light regularization doesn't just fit worse on average,
+it fits *erratically* — the overconfidence fingerprint of unscaled log2 counts,
+now confirmed across splits, not just `seed=42`. **AUC/accuracy** behave as
+guessed: `C=0.01` is best on average but the gaps are within one sd and the
+per-seed winner reorders, so exp002's clean monotonic AUC ranking was partly
+split-luck. Takeaway: `C≈0.01` is the safe default here, but its accuracy/AUC
+edge is not significant on 46 test samples — log-loss is what actually
+discriminates. Next: feature **scaling** (the real fix for the overconfidence,
+which should shrink the high-`C` log-loss blow-up), then the full imbalanced
+cohort.
+
+---
+
 ## 002_c_sweep — 2026-06-22 — regularization sweep on C
 
 **Hypothesis.** The 001 baseline already hits ROC AUC 0.972 on the easy

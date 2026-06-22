@@ -1,0 +1,8 @@
+{
+  "accuracy": 1.0,
+  "log_loss": 0.02880730371246324,
+  "n_classes": 2,
+  "n_test": 46,
+  "n_train": 180,
+  "roc_auc": 1.0
+}
