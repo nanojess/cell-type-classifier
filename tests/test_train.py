@@ -20,6 +20,8 @@ from pathlib import Path
 
 import pytest
 import yaml
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 from cellclf.cli.train import (
     _deep_merge,
@@ -323,6 +325,50 @@ def test_train_classification_metrics_keys_and_ranges(tmp_path: Path) -> None:
     assert 0.5 <= metrics["roc_auc"] <= 1.0
     # Experiment identity lives in config.resolved.yaml, not duplicated here.
     assert not ({"model_name", "label", "calibration"} & metrics.keys())
+
+
+def test_train_scale_features_wraps_estimator_in_pipeline(tmp_path: Path) -> None:
+    """``scale_features: true`` fits a StandardScaler→estimator pipeline, still sane."""
+    import joblib
+
+    config = _make_project(tmp_path)
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
+    cfg["scale_features"] = True
+    config.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    common = [
+        "-c",
+        "commit.gpgsign=false",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "user.name=test",
+    ]
+    subprocess.run(["git", *common, "add", "-A"], cwd=tmp_path, check=True, capture_output=True)
+    subprocess.run(
+        ["git", *common, "commit", "--quiet", "-m", "enable scaling"],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+    )
+    train(config)
+    run_dir = _run_dir(tmp_path)
+    model = joblib.load(run_dir / "intermediate" / "model.joblib")
+    # The fitted estimator is a pipeline with the scaler in front of the clf.
+    assert isinstance(model, Pipeline)
+    assert isinstance(model.named_steps["scaler"], StandardScaler)
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["accuracy"] >= 0.9
+    assert metrics["log_loss"] >= 0.0
+
+
+def test_train_defaults_to_unscaled_bare_estimator(tmp_path: Path) -> None:
+    """Without ``scale_features`` the fitted model is the bare estimator, not a pipeline."""
+    import joblib
+
+    config = _make_project(tmp_path)
+    train(config)
+    model = joblib.load(_run_dir(tmp_path) / "intermediate" / "model.joblib")
+    assert not isinstance(model, Pipeline)
 
 
 def test_train_classification_refuses_empty_features(tmp_path: Path) -> None:

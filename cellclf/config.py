@@ -103,6 +103,11 @@ class ResolvedConfig(BaseModel):
         model: Estimator selection and hyperparameters.
         seed: Single root seed. Every downstream RNG seed in the
             toolkit derives from this via ``seeding.derive``.
+        scale_features: When true, standardize features (zero mean, unit
+            variance) inside the fitted pipeline before the estimator —
+            fit on train folds only, so it stays leakage-safe under
+            calibration. Defaults false: features are left unscaled, the
+            analysis-wide default per CLAUDE.md.
         calibration: Probability calibration method.
     """
 
@@ -125,6 +130,10 @@ class ResolvedConfig(BaseModel):
     split: SplitConfig = Field(description="Train/test split parameters.")
     model: ModelConfig = Field(description="Estimator selection and hyperparameters.")
     seed: int = Field(description="Single root seed; downstream seeds derive from this.")
+    scale_features: bool = Field(
+        default=False,
+        description="Standardize features before the estimator (leakage-safe).",
+    )
     calibration: Calibration | None = Field(
         default=None,
         description="Probability calibration method.",

@@ -58,6 +58,8 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 from cellclf import figures, seeding
 from cellclf.config import ResolvedConfig
@@ -486,6 +488,12 @@ def _train_classification(
 
     model_seed = seeding.derive(config.seed, "model")
     estimator: Any = _classifier(config.model.name, config.model.params, model_seed)
+    if config.scale_features:
+        # Scaler lives inside the estimator so it is refit on train folds
+        # only — both the held-out split here and each calibration CV fold
+        # below see a scaler fit on their own training data, never the test
+        # rows. StandardScaler is deterministic, so no seed is needed.
+        estimator = Pipeline([("scaler", StandardScaler()), ("clf", estimator)])
     if config.calibration is not None:
         estimator = CalibratedClassifierCV(
             estimator,
