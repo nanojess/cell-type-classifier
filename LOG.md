@@ -11,6 +11,28 @@ Each entry should answer:
 
 ---
 
+## 003_seed_sweep — 2026-06-22 — seed × C sweep
+
+**Hypothesis.** exp002 found regularization helping monotonically (`C=0.01`
+best), but on a *single* 46-sample split (`seed=42`), so the gaps could be
+split-luck. Here I resample: 6 seeds × 4 `C` values = 24 runs. I expect the
+**log-loss** ordering to be robust — heavier regularization curbs the
+overconfidence that unscaled log2 counts induce regardless of split, so mean
+log-loss should still fall with smaller `C`. I'm less sure about **accuracy /
+ROC AUC**: those gaps were small in exp002 and may reorder between adjacent `C`
+values across seeds, i.e. overlap once I look at the spread, not just the mean.
+
+**Change.** `experiments/003_seed_sweep.yaml` — identical genes/split to
+001/002; `seed` is now a list `[4, 18, 11, 5, 28, 21]` and `C` stays the
+exp002 list, expanding to a 24-leaf Cartesian sweep. Seeds drawn from the
+preferred set, deliberately not 42.
+
+**Result.** _(pending — fill in from `results/003_seed_sweep/` after `poe train`)_
+
+**Interpretation / next steps.** _(pending)_
+
+---
+
 ## 002_c_sweep — 2026-06-22 — regularization sweep on C
 
 **Hypothesis.** The 001 baseline already hits ROC AUC 0.972 on the easy
