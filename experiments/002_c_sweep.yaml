@@ -1,0 +1,42 @@
+# Regularization sweep over logistic-regression `C`, holding everything else
+# (genes, split, seed) identical to 001_baseline so C is the only moving part.
+# The list at `model.params.C` expands to a Cartesian sweep (one run per value);
+# C=1.0 reproduces 001_baseline exactly as a regression check.
+
+name: c_sweep
+description: "Regularization sweep: does C change the 20-gene LR baseline?"
+
+label: tumor_normal
+# Same 20 most-variable genes as 001_baseline.
+features:
+  - ENSG00000110484.7
+  - ENSG00000124935.4
+  - ENSG00000134184.13
+  - ENSG00000134240.12
+  - ENSG00000153002.12
+  - ENSG00000159763.4
+  - ENSG00000160182.3
+  - ENSG00000162896.6
+  - ENSG00000166509.12
+  - ENSG00000170099.6
+  - ENSG00000171199.11
+  - ENSG00000172551.11
+  - ENSG00000174697.5
+  - ENSG00000181092.10
+  - ENSG00000184811.4
+  - ENSG00000187288.12
+  - ENSG00000196616.14
+  - ENSG00000198650.11
+  - ENSG00000213759.10
+  - ENSG00000244468.1
+
+split:
+  test_size: 0.2
+
+model:
+  name: logistic_regression
+  params:
+    C: [0.01, 0.1, 1.0, 10.0]
+    max_iter: 1000
+
+seed: 42

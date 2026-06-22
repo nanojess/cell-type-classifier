@@ -11,6 +11,46 @@ Each entry should answer:
 
 ---
 
+## 002_c_sweep — 2026-06-22 — regularization sweep on C
+
+**Hypothesis.** The 001 baseline already hits ROC AUC 0.972 on the easy
+balanced 113/113 draw, so the 20 genes are near-linearly separable and `C` is
+not where the signal is. I expect AUC to stay high and roughly flat across
+`C ∈ {0.01, 0.1, 1.0, 10.0}`, with at most a small dip at the heavily
+regularized end (`C=0.01`). If even `C=0.01` barely moves the metrics, tuning
+regularization on this sample is not worthwhile and effort belongs on the full
+imbalanced cohort instead.
+
+**Change.** `experiments/002_c_sweep.yaml` — identical to `001_baseline` (same
+20 genes, `test_size=0.2`, `seed=42`) except `model.params.C` is a list, which
+expands to a 4-run Cartesian sweep. `C=1.0` reproduces 001 exactly and serves
+as a regression check on the sweep machinery.
+
+**Result.** `results/002_c_sweep/` — four leaves (`C-{0.01,0.1,1.0,10.0}`).
+The `C=1.0` leaf reproduces `001_baseline` bit-for-bit (acc 0.913, AUC 0.972,
+log-loss 0.342), confirming the sweep machinery. Across the axis, **stronger
+regularization helped monotonically** on the 46-sample held-out set:
+
+| C | accuracy | ROC AUC | log-loss |
+|---|---|---|---|
+| 0.01 | 0.9348 | 0.9905 | 0.1477 |
+| 0.1  | 0.9348 | 0.9849 | 0.1759 |
+| 1.0  | 0.9130 | 0.9716 | 0.3418 |
+| 10.0 | 0.8913 | 0.9641 | 0.7423 |
+
+**Interpretation / next steps.** Hypothesis was wrong: `C` was not flat, and the
+direction was backwards from what I guessed — heavier regularization (`C=0.01`)
+gave the *best* AUC and a 2.3× lower log-loss than the baseline, while
+near-unpenalized `C=10.0` was worst. This is the expected fingerprint of
+**unscaled** log2 counts: large-magnitude genes dominate a lightly-penalized fit
+and it overfits, so the penalty is doing real work. Two honest caveats before
+reading too much in: (1) it's a single 46-sample split, so these gaps are within
+noise — repeat across `seed` to see if the ordering holds; (2) tuning C on the
+same held-out set we report is informal selection, not a clean protocol. Bigger
+lever is still scaling the features and moving to the full imbalanced cohort.
+
+---
+
 ## 001_baseline — 2026-06-18 — logistic-regression baseline
 
 **Hypothesis.** A plain logistic regression on the 20 most-variable genes
