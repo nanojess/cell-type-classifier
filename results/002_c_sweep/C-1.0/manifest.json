@@ -1,10 +1,10 @@
 {
   "run_id": "002_c_sweep",
-  "started_at": "2026-06-22T19:59:17.382956Z",
-  "finished_at": "2026-06-22T19:59:17.501374Z",
-  "duration_s": 0.118418,
+  "started_at": "2026-06-22T20:21:27.420972Z",
+  "finished_at": "2026-06-22T20:21:27.539113Z",
+  "duration_s": 0.118141,
   "git": {
-    "sha": "4a81ded337f4a94fa6c654171f6d940f69ca0126",
+    "sha": "68a1a5ca6c24a381da0c0581081c2cfd6604c044",
     "branch": "feat/exp002-c-sweep",
     "dirty": false
   },
