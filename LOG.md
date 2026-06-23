@@ -11,6 +11,74 @@ Each entry should answer:
 
 ---
 
+## 008_calibration_isotonic — 2026-06-23 — isotonic calibration on the full cohort
+
+**Hypothesis.** The exp007 twin with isotonic instead of sigmoid calibration.
+Isotonic fits a free-form monotonic mapping, so it's more flexible than sigmoid's
+two-parameter curve — but it overfits small calibration sets, and with only ~113
+normals split across CV folds the calibration data is thin. So I expect isotonic
+to help log-loss *less reliably* than sigmoid here, possibly with higher
+seed-to-seed variance, and it could even underperform the uncalibrated baseline.
+ROC AUC ~unchanged (calibration is a monotonic transform of scores, so ranking,
+hence AUC, is invariant).
+
+**Change.** `experiments/008_calibration_isotonic.yaml` — identical to 007 with
+`calibration: isotonic`. Baseline is exp006's `class_weight-None` leaves
+(uncalibrated: log-loss 0.091 ± 0.010, ROC AUC 0.988).
+
+**Result.** `results/008_calibration_isotonic/` — 3 leaves. Three-way on
+identical splits/seeds (mean ± sd):
+
+| calibration | log-loss | ROC AUC |
+|---|---|---|
+| none (exp006)     | 0.0911 ± 0.0096 | 0.9876 ± 0.0085 |
+| sigmoid (exp007)  | **0.0839 ± 0.0112** | 0.9875 ± 0.0081 |
+| isotonic (exp008) | 0.1192 ± 0.0721 | 0.9829 ± 0.0136 |
+
+**Interpretation / next steps.** Hypothesis held: isotonic **overfits the thin
+calibration set** — it's *worse* than doing nothing (log-loss 0.119 vs 0.091) and
+its variance explodes (sd 0.072, ~7× sigmoid's), exactly the small-calibration-set
+failure expected with only ~113 normals spread across CV folds. Sigmoid is the
+modest winner (0.084). Net of the whole calibration thread: **sigmoid is a small,
+safe improvement; isotonic is counterproductive here; the base model was already
+fairly well-calibrated, so this was a polish, not a fix.** Minor surprise — isotonic
+nudged ROC AUC down (0.9876 → 0.9829), which calibration "shouldn't" do; it's the
+CalibratedClassifierCV fold-ensemble averaging a piecewise-constant (tie-making)
+mapping, which can perturb ranking. Takeaway: default to `calibration: sigmoid`
+(or none) on data this size; revisit isotonic only with far more minority samples.
+Open threads: exp001's gene-count sweep, and minority-positive PR-AUC.
+
+---
+
+## 007_calibration_sigmoid — 2026-06-23 — sigmoid calibration on the full cohort
+
+**Hypothesis.** First use of the `calibration` block. exp005/006 already showed
+uncalibrated log-loss is low (~0.091) on the full cohort, so the probabilities
+may already be decently calibrated and sigmoid (Platt) has little room to help —
+maybe a small log-loss improvement, maybe none. ROC AUC must stay ~unchanged:
+calibration is a monotonic transform of the scores, so it can't change ranking.
+The honest possibility is that calibration is a no-op (or slightly harmful via CV
+fold variance) when the base model is already well-calibrated.
+
+**Change.** `experiments/007_calibration_sigmoid.yaml` — exp006's
+`class_weight=none` config (full cohort, scaled, `C=0.1`, seeds 4/18/11) plus
+`calibration: sigmoid`. Baseline is exp006's `class_weight-None` leaves
+(uncalibrated: log-loss 0.091 ± 0.010, ROC AUC 0.988).
+
+**Result.** `results/007_calibration_sigmoid/` — 3 leaves. Mean ± sd over seeds:
+log-loss **0.0839 ± 0.0112** vs uncalibrated baseline 0.0911 ± 0.0096; ROC AUC
+0.9875 ± 0.0081 (baseline 0.9876).
+
+**Interpretation / next steps.** As expected: sigmoid shaves log-loss ~8%
+(0.091 → 0.084) — a small but consistent improvement — and leaves ROC AUC
+untouched to the fourth decimal, confirming calibration is a pure monotonic
+rescaling of the scores. So the base model was already fairly well-calibrated and
+Platt scaling tightens it modestly rather than transformatively. Isotonic next
+(008) to see if the more flexible mapping does better or overfits the thin
+calibration set.
+
+---
+
 ## 006_class_weight_recall — 2026-06-23 — minority recall on the full cohort
 
 **Hypothesis.** exp005 left a question open: `class_weight=balanced` barely moved

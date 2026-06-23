@@ -1,0 +1,21 @@
+{
+  "run_id": "008_calibration_isotonic",
+  "started_at": "2026-06-23T19:52:36.347673Z",
+  "finished_at": "2026-06-23T19:52:36.526962Z",
+  "duration_s": 0.179289,
+  "git": {
+    "sha": "c059aac76e6ca4d2b2de13778362f2d948a1a5f9",
+    "branch": "feat/exp007-008-calibration",
+    "dirty": false
+  },
+  "uv_lock_sha256": "864a8680254d129d6e14a96648ceeb3fd8ebba3f137ce1a6c7b6919ecb9df1a9",
+  "python": "3.14.2",
+  "platform": "darwin-arm64",
+  "toolkit": {
+    "name": "cellclf",
+    "version": "0.1.0"
+  },
+  "seed": 11,
+  "config_path": "experiments/008_calibration_isotonic.yaml",
+  "config_sha256": "9470ee1aecd86b8d9d5a4e12190c10b149c1d18bc6c79a9ad19371d8f7d43380"
+}

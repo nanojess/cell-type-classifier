@@ -1,6 +1,6 @@
 # Results index
 
-[results.csv](results.csv) — 65 run(s).
+[results.csv](results.csv) — 71 run(s).
 
 | Run | Started | Duration (s) | Seed | Git | Config |
 |---|---|---|---|---|---|
@@ -69,3 +69,9 @@
 | [`006_class_weight_recall/seed-18/class_weight-balanced`](006_class_weight_recall/seed-18/class_weight-balanced/) | 2026-06-23T19:35:27.939265Z | 0.113303 | 18 | `27a422f72c58` | `experiments/006_class_weight_recall.yaml` |
 | [`006_class_weight_recall/seed-4/class_weight-None`](006_class_weight_recall/seed-4/class_weight-None/) | 2026-06-23T19:35:27.527802Z | 0.179071 | 4 | `27a422f72c58` | `experiments/006_class_weight_recall.yaml` |
 | [`006_class_weight_recall/seed-4/class_weight-balanced`](006_class_weight_recall/seed-4/class_weight-balanced/) | 2026-06-23T19:35:27.708435Z | 0.114587 | 4 | `27a422f72c58` | `experiments/006_class_weight_recall.yaml` |
+| [`007_calibration_sigmoid/seed-11`](007_calibration_sigmoid/seed-11/) | 2026-06-23T19:49:00.533464Z | 0.132708 | 11 | `19f9f9774077` | `experiments/007_calibration_sigmoid.yaml` |
+| [`007_calibration_sigmoid/seed-18`](007_calibration_sigmoid/seed-18/) | 2026-06-23T19:49:00.394907Z | 0.137522 | 18 | `19f9f9774077` | `experiments/007_calibration_sigmoid.yaml` |
+| [`007_calibration_sigmoid/seed-4`](007_calibration_sigmoid/seed-4/) | 2026-06-23T19:49:00.182026Z | 0.211169 | 4 | `19f9f9774077` | `experiments/007_calibration_sigmoid.yaml` |
+| [`008_calibration_isotonic/seed-11`](008_calibration_isotonic/seed-11/) | 2026-06-23T19:52:36.347673Z | 0.179289 | 11 | `c059aac76e6c` | `experiments/008_calibration_isotonic.yaml` |
+| [`008_calibration_isotonic/seed-18`](008_calibration_isotonic/seed-18/) | 2026-06-23T19:52:36.218746Z | 0.127848 | 18 | `c059aac76e6c` | `experiments/008_calibration_isotonic.yaml` |
+| [`008_calibration_isotonic/seed-4`](008_calibration_isotonic/seed-4/) | 2026-06-23T19:52:36.042474Z | 0.175145 | 4 | `c059aac76e6c` | `experiments/008_calibration_isotonic.yaml` |
