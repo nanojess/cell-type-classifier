@@ -1,0 +1,52 @@
+# First run on the FULL imbalanced TCGA-BRCA cohort (1106 tumor / 113 normal),
+# not the balanced 113/113 toy sample 001-004 used. Settings carry over the
+# best defaults so far (scaled features, C=0.1 from exp004), and sweep the one
+# new lever the imbalance demands: class_weight {none, balanced}. Judge by ROC
+# AUC (positive class = tumor) — accuracy is misleading at ~91% tumor prevalence.
+#
+# Caveat: these are the full cohort's own top-20 most-variable genes (built by
+# `cellclf download --no-balanced`), which differ from the balanced subset's 20,
+# so this is the realistic full-cohort setting, not a controlled same-features
+# A/B against 001-004.
+
+name: full_cohort
+description: "Full imbalanced TCGA-BRCA cohort: scaled LR, class_weight {none, balanced}."
+
+label: tumor_normal
+input: data/processed/input_full.csv
+scale_features: true
+# Full-cohort top-20 most-variable genes (Ensembl IDs).
+features:
+  - ENSG00000110484.7
+  - ENSG00000124935.4
+  - ENSG00000134184.13
+  - ENSG00000134240.12
+  - ENSG00000143556.9
+  - ENSG00000148513.18
+  - ENSG00000153002.12
+  - ENSG00000159763.4
+  - ENSG00000160182.3
+  - ENSG00000162989.5
+  - ENSG00000166509.12
+  - ENSG00000170099.6
+  - ENSG00000170419.11
+  - ENSG00000172551.11
+  - ENSG00000181092.10
+  - ENSG00000196616.14
+  - ENSG00000213759.10
+  - ENSG00000235123.5
+  - ENSG00000235687.9
+  - ENSG00000244468.1
+
+split:
+  test_size: 0.2
+
+model:
+  name: logistic_regression
+  params:
+    C: 0.1
+    max_iter: 1000
+    # The imbalance lever: unweighted vs inverse-frequency class weights.
+    class_weight: [null, balanced]
+
+seed: [4, 18, 11]

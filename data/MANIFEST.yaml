@@ -49,3 +49,8 @@ files:
     size: 43919
     source: "UCSC Xena GDC hub, TCGA-BRCA.star_counts.tsv.gz (log2(count+1)); balanced tumor/normal subset"
     fetch: cellclf download
+  - path: data/processed/input_full.csv
+    sha256: 19454317977dfccdc0475e7b7f6621d7aa949b6b10724e1af33560f0a77605ca
+    size: 225920
+    source: "UCSC Xena GDC hub, TCGA-BRCA.star_counts.tsv.gz (log2(count+1)); full imbalanced cohort (1106 tumor / 113 normal)"
+    fetch: cellclf download --no-balanced --output data/processed/input_full.csv

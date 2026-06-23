@@ -45,6 +45,8 @@ data/processed/*
 # The committed sample frame `poe train` reads, registered in data/MANIFEST.yaml.
 # Replace it with your real processed input as the analysis grows.
 !data/processed/input.csv
+# Full imbalanced cohort frame for exp005 (cellclf download --no-balanced).
+!data/processed/input_full.csv
 
 # Results -------------------------------------------------------------------
 

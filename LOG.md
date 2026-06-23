@@ -11,6 +11,56 @@ Each entry should answer:
 
 ---
 
+## 005_full_cohort — 2026-06-23 — full imbalanced cohort
+
+**Hypothesis.** Everything in 001–004 ran on the balanced 113/113 toy draw; this
+is the first run on the real cohort — the full 1106 tumor / 113 normal frame
+(`cellclf download --no-balanced`). At ~91% tumor prevalence, **accuracy is
+misleading** (predict-all-tumor scores 0.91), so ROC AUC (positive class =
+tumor) is the headline and accuracy is reported only as a foil. I expect: (1)
+ROC AUC to stay high — the genes separated the classes cleanly when balanced, and
+that ranking signal shouldn't vanish; (2) `class_weight=balanced` to barely move
+ROC AUC (it's threshold-free) but to shift the decision threshold toward the
+minority normal class — its real effect would show in per-class recall, which we
+don't yet emit; (3) unweighted log-loss to look deceptively low by leaning on the
+majority class. Genuinely unsure whether 20 genes chosen for variance carry
+enough minority-class signal once normals are only 9% of the data.
+
+**Change.** Needs the `--no-balanced` download flag (separate PR). New committed
+input `data/processed/input_full.csv` (+ MANIFEST entry). `experiments/005_full_cohort.yaml`
+carries the best settings so far (scaled, `C=0.1`) and sweeps `class_weight`
+∈ {none, balanced} across 3 seeds — 6 leaves. Features are the full cohort's own
+top-20 most-variable genes, so this is the realistic setting, **not** a
+same-features A/B against 001–004.
+
+**Result.** `results/005_full_cohort/` — 6 leaves, 244-sample test set (~91%
+tumor; predict-all-tumor accuracy baseline = 0.907). Mean ± sd over 3 seeds:
+
+| class_weight | ROC AUC | accuracy | log-loss |
+|---|---|---|---|
+| none     | 0.988 ± 0.009 | 0.977 ± 0.004 | 0.091 ± 0.010 |
+| balanced | 0.988 ± 0.008 | 0.921 ± 0.008 | 0.178 ± 0.006 |
+
+**Interpretation / next steps.** The headline holds: **ROC AUC ≈ 0.99 on the real
+imbalanced cohort** — the model is not an artifact of the balanced toy sample, and
+20 variance-selected genes carry strong tumor-vs-normal ranking signal even at 9%
+minority (prediction 1). `class_weight` barely touches ROC AUC (0.9876 vs 0.9875)
+exactly as expected — it's threshold-free, so reweighting can't change the ranking
+(prediction 2). The weighting *does* swing accuracy (0.977 → 0.921) and log-loss
+(0.091 → 0.178): unweighted leans on the 91%-majority for a deceptively low
+log-loss and an accuracy only modestly above the all-tumor baseline (prediction 3).
+
+The honest gap: ROC AUC being identical means `class_weight=balanced`'s *intended*
+benefit — catching more of the minority normal class — is invisible here, because
+we only emit accuracy / log-loss / ROC AUC, none of which is per-class recall. So
+this run shows the model generalizes, but **cannot yet show whether weighting helps
+the minority class** — that's the clear next step: emit per-class
+precision/recall/F1 (and probably PR-AUC, which is more informative than ROC AUC
+under heavy imbalance). After that: the gene-count sweep (exp001's open thread)
+and calibration (#2) now that we're on realistic data.
+
+---
+
 ## 004_scaling — 2026-06-22 — scaled seed × C sweep
 
 **Hypothesis.** exp003 showed that on *unscaled* log2 counts the held-out
