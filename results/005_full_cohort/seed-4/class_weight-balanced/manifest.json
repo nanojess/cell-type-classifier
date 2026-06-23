@@ -1,0 +1,21 @@
+{
+  "run_id": "005_full_cohort",
+  "started_at": "2026-06-23T18:28:39.474445Z",
+  "finished_at": "2026-06-23T18:28:39.583497Z",
+  "duration_s": 0.109052,
+  "git": {
+    "sha": "488ccf5e1f3e46ec6e62c9d62191cf2772c8df95",
+    "branch": "feat/exp005-full-cohort",
+    "dirty": false
+  },
+  "uv_lock_sha256": "864a8680254d129d6e14a96648ceeb3fd8ebba3f137ce1a6c7b6919ecb9df1a9",
+  "python": "3.14.2",
+  "platform": "darwin-arm64",
+  "toolkit": {
+    "name": "cellclf",
+    "version": "0.1.0"
+  },
+  "seed": 4,
+  "config_path": "experiments/005_full_cohort.yaml",
+  "config_sha256": "90ad42b58c39edab4b8d4ca46e123af8ff174b8e0851acf2ddbe964461b42f89"
+}

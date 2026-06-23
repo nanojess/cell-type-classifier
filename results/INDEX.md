@@ -1,6 +1,6 @@
 # Results index
 
-[results.csv](results.csv) — 53 run(s).
+[results.csv](results.csv) — 59 run(s).
 
 | Run | Started | Duration (s) | Seed | Git | Config |
 |---|---|---|---|---|---|
@@ -57,3 +57,9 @@
 | [`004_scaling/seed-5/C-0.1`](004_scaling/seed-5/C-0.1/) | 2026-06-23T18:11:10.350337Z | 0.106764 | 5 | `c99d2bf123c6` | `experiments/004_scaling.yaml` |
 | [`004_scaling/seed-5/C-1.0`](004_scaling/seed-5/C-1.0/) | 2026-06-23T18:11:10.458130Z | 0.097796 | 5 | `c99d2bf123c6` | `experiments/004_scaling.yaml` |
 | [`004_scaling/seed-5/C-10.0`](004_scaling/seed-5/C-10.0/) | 2026-06-23T18:11:10.556973Z | 0.099878 | 5 | `c99d2bf123c6` | `experiments/004_scaling.yaml` |
+| [`005_full_cohort/seed-11/class_weight-None`](005_full_cohort/seed-11/class_weight-None/) | 2026-06-23T18:28:39.818736Z | 0.114793 | 11 | `488ccf5e1f3e` | `experiments/005_full_cohort.yaml` |
+| [`005_full_cohort/seed-11/class_weight-balanced`](005_full_cohort/seed-11/class_weight-balanced/) | 2026-06-23T18:28:39.934677Z | 0.111247 | 11 | `488ccf5e1f3e` | `experiments/005_full_cohort.yaml` |
+| [`005_full_cohort/seed-18/class_weight-None`](005_full_cohort/seed-18/class_weight-None/) | 2026-06-23T18:28:39.584680Z | 0.115101 | 18 | `488ccf5e1f3e` | `experiments/005_full_cohort.yaml` |
+| [`005_full_cohort/seed-18/class_weight-balanced`](005_full_cohort/seed-18/class_weight-balanced/) | 2026-06-23T18:28:39.700993Z | 0.115999 | 18 | `488ccf5e1f3e` | `experiments/005_full_cohort.yaml` |
+| [`005_full_cohort/seed-4/class_weight-None`](005_full_cohort/seed-4/class_weight-None/) | 2026-06-23T18:28:39.281982Z | 0.190034 | 4 | `488ccf5e1f3e` | `experiments/005_full_cohort.yaml` |
+| [`005_full_cohort/seed-4/class_weight-balanced`](005_full_cohort/seed-4/class_weight-balanced/) | 2026-06-23T18:28:39.474445Z | 0.109052 | 4 | `488ccf5e1f3e` | `experiments/005_full_cohort.yaml` |
