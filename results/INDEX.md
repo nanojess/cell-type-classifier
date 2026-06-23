@@ -1,6 +1,6 @@
 # Results index
 
-[results.csv](results.csv) — 74 run(s).
+[results.csv](results.csv) — 77 run(s).
 
 | Run | Started | Duration (s) | Seed | Git | Config |
 |---|---|---|---|---|---|
@@ -78,3 +78,6 @@
 | [`009_gene_count_20/seed-11`](009_gene_count_20/seed-11/) | 2026-06-23T20:12:25.930526Z | 0.111496 | 11 | `ef19e5fdd569` | `experiments/009_gene_count_20.yaml` |
 | [`009_gene_count_20/seed-18`](009_gene_count_20/seed-18/) | 2026-06-23T20:12:25.815830Z | 0.113672 | 18 | `ef19e5fdd569` | `experiments/009_gene_count_20.yaml` |
 | [`009_gene_count_20/seed-4`](009_gene_count_20/seed-4/) | 2026-06-23T20:12:25.640223Z | 0.174081 | 4 | `ef19e5fdd569` | `experiments/009_gene_count_20.yaml` |
+| [`010_gene_count_50/seed-11`](010_gene_count_50/seed-11/) | 2026-06-23T20:13:05.236033Z | 0.115686 | 11 | `16dd0b68e795` | `experiments/010_gene_count_50.yaml` |
+| [`010_gene_count_50/seed-18`](010_gene_count_50/seed-18/) | 2026-06-23T20:13:05.112017Z | 0.122784 | 18 | `16dd0b68e795` | `experiments/010_gene_count_50.yaml` |
+| [`010_gene_count_50/seed-4`](010_gene_count_50/seed-4/) | 2026-06-23T20:13:04.941074Z | 0.169799 | 4 | `16dd0b68e795` | `experiments/010_gene_count_50.yaml` |
