@@ -11,6 +11,31 @@ Each entry should answer:
 
 ---
 
+## 006_class_weight_recall — 2026-06-23 — minority recall on the full cohort
+
+**Hypothesis.** exp005 left a question open: `class_weight=balanced` barely moved
+ROC AUC (it's threshold-free), but its *intended* job is to recover the minority
+normal class — which we couldn't see without per-class metrics (now added in
+PR #18). This re-runs the same sweep to read `recall_0` (normal recall) directly.
+I expect: (1) `recall_0` to rise materially under `balanced` — inverse-frequency
+weighting pushes the decision threshold toward the 9%-minority class; (2)
+`precision_0` to fall in exchange (more normals flagged, more false positives);
+(3) ROC AUC and `pr_auc` to stay ~flat (both ranking-based, threshold-free), so
+the whole effect is a threshold shift, not better separation. Open question:
+whether `recall_0` was already high unweighted — if the classes are this
+separable, weighting may add little.
+
+**Change.** `experiments/006_class_weight_recall.yaml` — config identical to
+`005_full_cohort` (full cohort, scaled, `C=0.1`, `class_weight` ∈ {none,
+balanced} × 3 seeds, 6 leaves). The only difference from 005 is that the toolkit
+now emits per-class precision/recall/f1 + `pr_auc`.
+
+**Result.** _(pending — fill in from `results/006_class_weight_recall/` after `poe train`)_
+
+**Interpretation / next steps.** _(pending)_
+
+---
+
 ## 005_full_cohort — 2026-06-23 — full imbalanced cohort
 
 **Hypothesis.** Everything in 001–004 ran on the balanced 113/113 toy draw; this
