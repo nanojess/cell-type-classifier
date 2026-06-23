@@ -45,3 +45,9 @@ seed: 42
 # leakage-safe under calibration. Default false: features are left
 # unscaled (the analysis-wide default per CLAUDE.md). Not a sweep axis.
 scale_features: false
+
+# Optional cap on feature count: keep only the top-N most-variable
+# features, ranked on the training split alone (leakage-safe). Lets a
+# wide candidate `features` list be narrowed per experiment. Default
+# null uses every feature listed. Not a sweep axis.
+n_features: null

@@ -42,7 +42,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Resolved per-run experiment configuration.\n\nThe product of ``experiments/_defaults.yaml`` deep-merged with one\n``experiments/NNN_<slug>.yaml``, with every sweep axis already\nexpanded to a single scalar \u2014 one :class:`ResolvedConfig` per leaf\nrun. Persisted to ``results/NNN/config.resolved.yaml`` so each run\nis recoverable from its results directory alone.\n\nAttributes:\n    name: Short experiment name; surfaces in LOG.md and the report.\n    description: Free-text description; surfaces in the report.\n    label: Label column name against the input frame loaded from\n        ``data/``.\n    input: Input-frame path the run trains on, relative to the\n        project root (or absolute). Defaults to the conventional\n        committed sample; set it per experiment to train on a\n        different committed frame.\n    features: Feature column names. A literal list, never a sweep\n        axis \u2014 sweeps are restricted to ``seed`` and leaves under\n        ``model.params``.\n    split: Train/test split parameters.\n    model: Estimator selection and hyperparameters.\n    seed: Single root seed. Every downstream RNG seed in the\n        toolkit derives from this via ``seeding.derive``.\n    scale_features: When true, standardize features (zero mean, unit\n        variance) inside the fitted pipeline before the estimator \u2014\n        fit on train folds only, so it stays leakage-safe under\n        calibration. Defaults false: features are left unscaled, the\n        analysis-wide default per CLAUDE.md.\n    calibration: Probability calibration method.",
+  "description": "Resolved per-run experiment configuration.\n\nThe product of ``experiments/_defaults.yaml`` deep-merged with one\n``experiments/NNN_<slug>.yaml``, with every sweep axis already\nexpanded to a single scalar \u2014 one :class:`ResolvedConfig` per leaf\nrun. Persisted to ``results/NNN/config.resolved.yaml`` so each run\nis recoverable from its results directory alone.\n\nAttributes:\n    name: Short experiment name; surfaces in LOG.md and the report.\n    description: Free-text description; surfaces in the report.\n    label: Label column name against the input frame loaded from\n        ``data/``.\n    input: Input-frame path the run trains on, relative to the\n        project root (or absolute). Defaults to the conventional\n        committed sample; set it per experiment to train on a\n        different committed frame.\n    features: Feature column names. A literal list, never a sweep\n        axis \u2014 sweeps are restricted to ``seed`` and leaves under\n        ``model.params``.\n    split: Train/test split parameters.\n    model: Estimator selection and hyperparameters.\n    seed: Single root seed. Every downstream RNG seed in the\n        toolkit derives from this via ``seeding.derive``.\n    scale_features: When true, standardize features (zero mean, unit\n        variance) inside the fitted pipeline before the estimator \u2014\n        fit on train folds only, so it stays leakage-safe under\n        calibration. Defaults false: features are left unscaled, the\n        analysis-wide default per CLAUDE.md.\n    n_features: Optional cap on feature count. When set, only the\n        top-N most-variable features \u2014 ranked on the training split\n        alone, so it's leakage-safe \u2014 are kept before fitting. Lets a\n        wide candidate frame be narrowed per experiment without\n        editing the explicit ``features`` list. ``None`` uses all\n        ``features``.\n    calibration: Probability calibration method.",
   "properties": {
     "calibration": {
       "anyOf": [
@@ -89,6 +89,20 @@
     "model": {
       "$ref": "#/$defs/ModelConfig",
       "description": "Estimator selection and hyperparameters."
+    },
+    "n_features": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "If set, keep only the top-N most-variable features, ranked on the training split alone (leakage-safe); else use all `features`.",
+      "title": "N Features"
     },
     "name": {
       "description": "Short experiment name.",

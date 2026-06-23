@@ -489,6 +489,21 @@ def _train_classification(
         stratify=stratify,
     )
 
+    if config.n_features is not None:
+        # Leakage-safe feature selection: rank by variance on the TRAIN split
+        # only, never the held-out rows, then subset both. `head` clamps when
+        # n_features exceeds the candidate count. Sort the chosen names for a
+        # stable column order independent of variance ties.
+        ranked = x_train.var().sort_values(ascending=False, kind="stable")
+        selected = sorted(ranked.head(config.n_features).index)
+        logger.info(
+            "selected %d of %d features by train-split variance",
+            len(selected),
+            len(config.features),
+        )
+        x_train = x_train[selected]
+        x_test = x_test[selected]
+
     model_seed = seeding.derive(config.seed, "model")
     estimator: Any = _classifier(config.model.name, config.model.params, model_seed)
     if config.scale_features:
