@@ -11,6 +11,33 @@ Each entry should answer:
 
 ---
 
+## 009–011_gene_count — 2026-06-23 — gene-count sweep (leakage-safe)
+
+**Hypothesis.** exp001's open thread: does adding genes beyond the ~20 we've used
+help? Now testable cleanly with leakage-safe selection (PR #23) — top-N by
+variance on the *train split only*, from a shared 100-gene candidate pool. exp005
+already hit ROC AUC ≈ 0.99 with 20 genes, so I expect ROC AUC near its ceiling
+with little headroom from more genes. The more interesting axis is the **minority
+class**, now visible via `pr_auc_0` (PR #22): extra genes might carry
+normal-tissue signal that lifts minority PR-AUC even if overall AUC is saturated.
+Risk: with `C=0.1` regularization fixed, 100 features on ~975 training rows could
+start to overfit (rising log-loss). Honestly expect a plateau — 20 genes may
+already capture most of the separable signal.
+
+**Change.** New 100-gene full-cohort candidate frame `input_full_wide.csv`
+(+ MANIFEST, gitignore negation). Three experiments — `009_gene_count_20`,
+`010_gene_count_50`, `011_gene_count_100` — identical (full cohort, scaled,
+`C=0.1`, 3 seeds) except `n_features` ∈ {20, 50, 100}. `n_features` is top-level,
+not a sweep axis, hence three experiments. Caveat: the 100-gene pool was itself
+variance-selected over the whole cohort, so pool membership carries mild leakage;
+only the within-pool top-N pick is train-safe.
+
+**Result.** _(pending — fill in from `results/0{09,10,11}_*/` after `poe train`)_
+
+**Interpretation / next steps.** _(pending)_
+
+---
+
 ## 008_calibration_isotonic — 2026-06-23 — isotonic calibration on the full cohort
 
 **Hypothesis.** The exp007 twin with isotonic instead of sigmoid calibration.

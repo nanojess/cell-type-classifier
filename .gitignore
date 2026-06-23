@@ -47,6 +47,9 @@ data/processed/*
 !data/processed/input.csv
 # Full imbalanced cohort frame for exp005 (cellclf download --no-balanced).
 !data/processed/input_full.csv
+# Wide (100-gene) full-cohort candidate frame for the exp009-011 gene-count
+# sweep (cellclf download --no-balanced --n-genes 100).
+!data/processed/input_full_wide.csv
 
 # Results -------------------------------------------------------------------
 
