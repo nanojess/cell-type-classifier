@@ -30,9 +30,30 @@ separable, weighting may add little.
 balanced} × 3 seeds, 6 leaves). The only difference from 005 is that the toolkit
 now emits per-class precision/recall/f1 + `pr_auc`.
 
-**Result.** _(pending — fill in from `results/006_class_weight_recall/` after `poe train`)_
+**Result.** `results/006_class_weight_recall/` — 6 leaves. Mean ± sd over 3 seeds
+(class 0 = normal, the ~9% minority; class 1 = tumor):
 
-**Interpretation / next steps.** _(pending)_
+| class_weight | recall_0 | precision_0 | f1_0 | recall_1 | ROC AUC | pr_auc |
+|---|---|---|---|---|---|---|
+| none     | 0.841 ± 0.041 | 0.906 ± 0.004 | 0.872 ± 0.024 | 0.991 ± 0.000 | 0.988 | 0.999 |
+| balanced | 0.986 ± 0.020 | 0.546 ± 0.028 | 0.702 ± 0.019 | 0.914 ± 0.011 | 0.987 | 0.999 |
+
+**Interpretation / next steps.** Question answered, all three predictions held.
+`balanced` lifts **normal recall 0.84 → 0.99** (1), but **normal precision
+collapses 0.91 → 0.55** (2) — so it catches nearly every normal at the cost of
+flagging far more tumors as normal (`recall_1` drops 0.99 → 0.91). Net `f1_0`
+actually *falls* (0.87 → 0.70), so weighting is **not a free win**. ROC AUC and
+PR-AUC are unchanged (0.99 / 0.999), confirming it's a pure **threshold shift**,
+not better separation (3) — you'd get the same trade-off curve by tuning the
+decision threshold instead of reweighting. Whether `balanced` is worth it depends
+on the cost asymmetry (a missed normal vs a false normal flag), which is a
+domain call, not a metric one.
+
+One caveat the metrics exposed: `pr_auc` is 0.999 because it's computed with the
+**majority** (tumor) as the positive class, so it's near-trivial here and says
+little about minority detection — a more honest imbalance metric would put normal
+as positive. Follow-ups: (a) emit PR-AUC for the minority class too; (b) the open
+threads — calibration (#2, now on realistic data) and exp001's gene-count sweep.
 
 ---
 

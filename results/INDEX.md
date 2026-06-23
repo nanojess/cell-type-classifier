@@ -1,6 +1,6 @@
 # Results index
 
-[results.csv](results.csv) — 59 run(s).
+[results.csv](results.csv) — 65 run(s).
 
 | Run | Started | Duration (s) | Seed | Git | Config |
 |---|---|---|---|---|---|
@@ -63,3 +63,9 @@
 | [`005_full_cohort/seed-18/class_weight-balanced`](005_full_cohort/seed-18/class_weight-balanced/) | 2026-06-23T18:28:39.700993Z | 0.115999 | 18 | `488ccf5e1f3e` | `experiments/005_full_cohort.yaml` |
 | [`005_full_cohort/seed-4/class_weight-None`](005_full_cohort/seed-4/class_weight-None/) | 2026-06-23T18:28:39.281982Z | 0.190034 | 4 | `488ccf5e1f3e` | `experiments/005_full_cohort.yaml` |
 | [`005_full_cohort/seed-4/class_weight-balanced`](005_full_cohort/seed-4/class_weight-balanced/) | 2026-06-23T18:28:39.474445Z | 0.109052 | 4 | `488ccf5e1f3e` | `experiments/005_full_cohort.yaml` |
+| [`006_class_weight_recall/seed-11/class_weight-None`](006_class_weight_recall/seed-11/class_weight-None/) | 2026-06-23T19:35:28.054067Z | 0.112501 | 11 | `27a422f72c58` | `experiments/006_class_weight_recall.yaml` |
+| [`006_class_weight_recall/seed-11/class_weight-balanced`](006_class_weight_recall/seed-11/class_weight-balanced/) | 2026-06-23T19:35:28.168633Z | 0.126 | 11 | `27a422f72c58` | `experiments/006_class_weight_recall.yaml` |
+| [`006_class_weight_recall/seed-18/class_weight-None`](006_class_weight_recall/seed-18/class_weight-None/) | 2026-06-23T19:35:27.824159Z | 0.113843 | 18 | `27a422f72c58` | `experiments/006_class_weight_recall.yaml` |
+| [`006_class_weight_recall/seed-18/class_weight-balanced`](006_class_weight_recall/seed-18/class_weight-balanced/) | 2026-06-23T19:35:27.939265Z | 0.113303 | 18 | `27a422f72c58` | `experiments/006_class_weight_recall.yaml` |
+| [`006_class_weight_recall/seed-4/class_weight-None`](006_class_weight_recall/seed-4/class_weight-None/) | 2026-06-23T19:35:27.527802Z | 0.179071 | 4 | `27a422f72c58` | `experiments/006_class_weight_recall.yaml` |
+| [`006_class_weight_recall/seed-4/class_weight-balanced`](006_class_weight_recall/seed-4/class_weight-balanced/) | 2026-06-23T19:35:27.708435Z | 0.114587 | 4 | `27a422f72c58` | `experiments/006_class_weight_recall.yaml` |
