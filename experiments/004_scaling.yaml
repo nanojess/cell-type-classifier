@@ -1,0 +1,43 @@
+# Does standardizing features tame the high-C log-loss blow-up exp003 found?
+# Identical to 003_seed_sweep (same 20 genes, split, seed list, C list) except
+# scale_features is on — so this is a direct scaled-vs-unscaled A/B against 003,
+# over the same 6 seeds x 4 C values = 24 leaf runs.
+
+name: scaling
+description: "Scaled seed x C sweep: does standardization fix the high-C log-loss blow-up?"
+
+label: tumor_normal
+scale_features: true
+# Same 20 most-variable genes as 001/002/003.
+features:
+  - ENSG00000110484.7
+  - ENSG00000124935.4
+  - ENSG00000134184.13
+  - ENSG00000134240.12
+  - ENSG00000153002.12
+  - ENSG00000159763.4
+  - ENSG00000160182.3
+  - ENSG00000162896.6
+  - ENSG00000166509.12
+  - ENSG00000170099.6
+  - ENSG00000171199.11
+  - ENSG00000172551.11
+  - ENSG00000174697.5
+  - ENSG00000181092.10
+  - ENSG00000184811.4
+  - ENSG00000187288.12
+  - ENSG00000196616.14
+  - ENSG00000198650.11
+  - ENSG00000213759.10
+  - ENSG00000244468.1
+
+split:
+  test_size: 0.2
+
+model:
+  name: logistic_regression
+  params:
+    C: [0.01, 0.1, 1.0, 10.0]
+    max_iter: 1000
+
+seed: [4, 18, 11, 5, 28, 21]

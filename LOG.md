@@ -11,6 +11,52 @@ Each entry should answer:
 
 ---
 
+## 004_scaling — 2026-06-22 — scaled seed × C sweep
+
+**Hypothesis.** exp003 showed that on *unscaled* log2 counts the held-out
+log-loss balloons (and grows erratic) as `C` rises — the fingerprint of a few
+large-magnitude genes dominating a lightly-penalized fit. Standardizing every
+feature to zero mean / unit variance should remove that magnitude advantage, so
+I expect: (1) the steep log-loss-vs-`C` gradient to flatten dramatically — the
+high-`C` blow-up (mean 0.71 ± 0.55 at `C=10`) should shrink toward the
+low-`C` values; (2) AUC/accuracy to stay broadly similar (the genes were
+already separable), possibly nudging up at high `C`; (3) the best-`C` choice to
+become far less consequential once scaling does the regularizing.
+
+**Change.** New `scale_features` config flag (StandardScaler→estimator pipeline,
+fit inside train/calibration folds only — leakage-safe). `experiments/004_scaling.yaml`
+is identical to `003_seed_sweep` (same genes, split, 6 seeds, 4 `C` values) with
+`scale_features: true`, giving a direct scaled-vs-unscaled A/B over 24 leaves.
+
+**Result.** `results/004_scaling/` — 24 leaves. Mean across the 6 seeds, scaled
+(004) vs unscaled (003):
+
+| C | AUC unsc → scaled | log-loss unsc → scaled (sd) |
+|---|---|---|
+| 0.01 | 0.985 → 0.986 | 0.168 ± 0.07 → 0.299 ± 0.04 |
+| 0.1  | 0.971 → 0.986 | 0.204 ± 0.14 → 0.176 ± 0.06 |
+| 1.0  | 0.962 → 0.974 | 0.357 ± 0.31 → 0.185 ± 0.11 |
+| 10.0 | 0.959 → 0.964 | 0.711 ± 0.55 → 0.300 ± 0.26 |
+
+**Interpretation / next steps.** The main prediction held: scaling **flattens the
+log-loss-vs-`C` curve** and kills the high-`C` blow-up — `C=10` log-loss more
+than halves (0.71 → 0.30) and its spread drops (sd 0.55 → 0.26). Scaled log-loss
+is a shallow basin (0.18–0.30 across the whole range) instead of unscaled's
+monotonic climb, so the `C` choice barely matters once features are standardized
+(prediction 3 confirmed). AUC nudged up slightly everywhere (prediction 2).
+
+The twist I didn't predict: at `C=0.01` scaling made log-loss *worse*
+(0.17 → 0.30). That's coherent — standardizing shrinks the feature magnitudes
+that the penalty acts on, so a given `C` regularizes *harder*; `C=0.01` now
+underfits. Scaling shifts the sweet spot up to `C≈0.1–1.0`. Net: the *best*
+achievable log-loss is about the same scaled (0.176 at `C=0.1`) as unscaled
+(0.168 at `C=0.01`) — scaling didn't beat well-tuned regularization, it made the
+model **robust to `C`** and removed the catastrophic tail. Takeaway: scale +
+`C≈0.1` is the safe default. Next: the full imbalanced cohort, where ROC AUC is
+the metric that matters and scaling should help more.
+
+---
+
 ## 003_seed_sweep — 2026-06-22 — seed × C sweep
 
 **Hypothesis.** exp002 found regularization helping monotonically (`C=0.01`
