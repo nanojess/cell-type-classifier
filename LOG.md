@@ -26,9 +26,27 @@ hence AUC, is invariant).
 `calibration: isotonic`. Baseline is exp006's `class_weight-None` leaves
 (uncalibrated: log-loss 0.091 ± 0.010, ROC AUC 0.988).
 
-**Result.** _(pending — fill in from `results/008_calibration_isotonic/` after `poe train`)_
+**Result.** `results/008_calibration_isotonic/` — 3 leaves. Three-way on
+identical splits/seeds (mean ± sd):
 
-**Interpretation / next steps.** _(pending)_
+| calibration | log-loss | ROC AUC |
+|---|---|---|
+| none (exp006)     | 0.0911 ± 0.0096 | 0.9876 ± 0.0085 |
+| sigmoid (exp007)  | **0.0839 ± 0.0112** | 0.9875 ± 0.0081 |
+| isotonic (exp008) | 0.1192 ± 0.0721 | 0.9829 ± 0.0136 |
+
+**Interpretation / next steps.** Hypothesis held: isotonic **overfits the thin
+calibration set** — it's *worse* than doing nothing (log-loss 0.119 vs 0.091) and
+its variance explodes (sd 0.072, ~7× sigmoid's), exactly the small-calibration-set
+failure expected with only ~113 normals spread across CV folds. Sigmoid is the
+modest winner (0.084). Net of the whole calibration thread: **sigmoid is a small,
+safe improvement; isotonic is counterproductive here; the base model was already
+fairly well-calibrated, so this was a polish, not a fix.** Minor surprise — isotonic
+nudged ROC AUC down (0.9876 → 0.9829), which calibration "shouldn't" do; it's the
+CalibratedClassifierCV fold-ensemble averaging a piecewise-constant (tie-making)
+mapping, which can perturb ranking. Takeaway: default to `calibration: sigmoid`
+(or none) on data this size; revisit isotonic only with far more minority samples.
+Open threads: exp001's gene-count sweep, and minority-positive PR-AUC.
 
 ---
 
