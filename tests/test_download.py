@@ -84,6 +84,18 @@ def test_build_frame_shape_balance_and_label(tmp_path: Path) -> None:
     assert frame.index.name == "sample"
 
 
+def test_build_frame_unbalanced_keeps_all_tumors(tmp_path: Path) -> None:
+    """``balanced=False`` keeps every tumor — the full imbalanced cohort."""
+    source = tmp_path / "matrix.tsv.gz"
+    _write_matrix(source)
+    frame = _build_frame(source, n_genes=3, seed=42, balanced=False)
+
+    labels = frame["tumor_normal"].tolist()
+    # Every normal (4) and every tumor (6) — no down-sampling.
+    assert labels.count(0) == 4
+    assert labels.count(1) == 6
+
+
 def test_build_frame_drops_zero_variance_gene(tmp_path: Path) -> None:
     """Top-variance selection keeps the high-variance genes, drops the constant one."""
     source = tmp_path / "matrix.tsv.gz"
