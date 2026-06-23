@@ -11,6 +11,48 @@ Each entry should answer:
 
 ---
 
+## 008_calibration_isotonic — 2026-06-23 — isotonic calibration on the full cohort
+
+**Hypothesis.** The exp007 twin with isotonic instead of sigmoid calibration.
+Isotonic fits a free-form monotonic mapping, so it's more flexible than sigmoid's
+two-parameter curve — but it overfits small calibration sets, and with only ~113
+normals split across CV folds the calibration data is thin. So I expect isotonic
+to help log-loss *less reliably* than sigmoid here, possibly with higher
+seed-to-seed variance, and it could even underperform the uncalibrated baseline.
+ROC AUC ~unchanged (calibration is a monotonic transform of scores, so ranking,
+hence AUC, is invariant).
+
+**Change.** `experiments/008_calibration_isotonic.yaml` — identical to 007 with
+`calibration: isotonic`. Baseline is exp006's `class_weight-None` leaves
+(uncalibrated: log-loss 0.091 ± 0.010, ROC AUC 0.988).
+
+**Result.** _(pending — fill in from `results/008_calibration_isotonic/` after `poe train`)_
+
+**Interpretation / next steps.** _(pending)_
+
+---
+
+## 007_calibration_sigmoid — 2026-06-23 — sigmoid calibration on the full cohort
+
+**Hypothesis.** First use of the `calibration` block. exp005/006 already showed
+uncalibrated log-loss is low (~0.091) on the full cohort, so the probabilities
+may already be decently calibrated and sigmoid (Platt) has little room to help —
+maybe a small log-loss improvement, maybe none. ROC AUC must stay ~unchanged:
+calibration is a monotonic transform of the scores, so it can't change ranking.
+The honest possibility is that calibration is a no-op (or slightly harmful via CV
+fold variance) when the base model is already well-calibrated.
+
+**Change.** `experiments/007_calibration_sigmoid.yaml` — exp006's
+`class_weight=none` config (full cohort, scaled, `C=0.1`, seeds 4/18/11) plus
+`calibration: sigmoid`. Baseline is exp006's `class_weight-None` leaves
+(uncalibrated: log-loss 0.091 ± 0.010, ROC AUC 0.988).
+
+**Result.** _(pending — fill in from `results/007_calibration_sigmoid/` after `poe train`)_
+
+**Interpretation / next steps.** _(pending)_
+
+---
+
 ## 006_class_weight_recall — 2026-06-23 — minority recall on the full cohort
 
 **Hypothesis.** exp005 left a question open: `class_weight=balanced` barely moved
