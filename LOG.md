@@ -11,6 +11,34 @@ Each entry should answer:
 
 ---
 
+## 005_full_cohort — 2026-06-23 — full imbalanced cohort
+
+**Hypothesis.** Everything in 001–004 ran on the balanced 113/113 toy draw; this
+is the first run on the real cohort — the full 1106 tumor / 113 normal frame
+(`cellclf download --no-balanced`). At ~91% tumor prevalence, **accuracy is
+misleading** (predict-all-tumor scores 0.91), so ROC AUC (positive class =
+tumor) is the headline and accuracy is reported only as a foil. I expect: (1)
+ROC AUC to stay high — the genes separated the classes cleanly when balanced, and
+that ranking signal shouldn't vanish; (2) `class_weight=balanced` to barely move
+ROC AUC (it's threshold-free) but to shift the decision threshold toward the
+minority normal class — its real effect would show in per-class recall, which we
+don't yet emit; (3) unweighted log-loss to look deceptively low by leaning on the
+majority class. Genuinely unsure whether 20 genes chosen for variance carry
+enough minority-class signal once normals are only 9% of the data.
+
+**Change.** Needs the `--no-balanced` download flag (separate PR). New committed
+input `data/processed/input_full.csv` (+ MANIFEST entry). `experiments/005_full_cohort.yaml`
+carries the best settings so far (scaled, `C=0.1`) and sweeps `class_weight`
+∈ {none, balanced} across 3 seeds — 6 leaves. Features are the full cohort's own
+top-20 most-variable genes, so this is the realistic setting, **not** a
+same-features A/B against 001–004.
+
+**Result.** _(pending — fill in from `results/005_full_cohort/` after `poe train`)_
+
+**Interpretation / next steps.** _(pending)_
+
+---
+
 ## 004_scaling — 2026-06-22 — scaled seed × C sweep
 
 **Hypothesis.** exp003 showed that on *unscaled* log2 counts the held-out
