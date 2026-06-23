@@ -389,6 +389,38 @@ def test_train_classification_emits_per_class_and_pr_auc(tmp_path: Path) -> None
     assert "pr_auc" not in metrics
 
 
+def test_train_n_features_selects_top_k(tmp_path: Path) -> None:
+    """``n_features`` narrows the fit to the top-k features; default uses all."""
+    import joblib
+
+    config = _make_project(tmp_path)
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
+    n_all = len(cfg["features"])
+    cfg["n_features"] = 5
+    config.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    _commit_all(tmp_path, "cap features")
+    train(config)
+    model = joblib.load(_run_dir(tmp_path) / "intermediate" / "model.joblib")
+    # The fitted estimator sees only the 5 selected columns, not all of them.
+    assert model.n_features_in_ == 5
+    assert n_all > 5
+
+
+def test_train_n_features_above_count_uses_all(tmp_path: Path) -> None:
+    """``n_features`` larger than the candidate count clamps to all features."""
+    import joblib
+
+    config = _make_project(tmp_path)
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
+    n_all = len(cfg["features"])
+    cfg["n_features"] = n_all + 100
+    config.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    _commit_all(tmp_path, "cap above count")
+    train(config)
+    model = joblib.load(_run_dir(tmp_path) / "intermediate" / "model.joblib")
+    assert model.n_features_in_ == n_all
+
+
 def test_train_classification_refuses_empty_features(tmp_path: Path) -> None:
     """Empty ``features:`` on a classification config bails before clobbering results."""
     config = _make_project(tmp_path)

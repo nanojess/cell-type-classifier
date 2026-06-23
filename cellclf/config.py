@@ -108,6 +108,12 @@ class ResolvedConfig(BaseModel):
             fit on train folds only, so it stays leakage-safe under
             calibration. Defaults false: features are left unscaled, the
             analysis-wide default per CLAUDE.md.
+        n_features: Optional cap on feature count. When set, only the
+            top-N most-variable features — ranked on the training split
+            alone, so it's leakage-safe — are kept before fitting. Lets a
+            wide candidate frame be narrowed per experiment without
+            editing the explicit ``features`` list. ``None`` uses all
+            ``features``.
         calibration: Probability calibration method.
     """
 
@@ -133,6 +139,14 @@ class ResolvedConfig(BaseModel):
     scale_features: bool = Field(
         default=False,
         description="Standardize features before the estimator (leakage-safe).",
+    )
+    n_features: int | None = Field(
+        default=None,
+        gt=0,
+        description=(
+            "If set, keep only the top-N most-variable features, ranked on the "
+            "training split alone (leakage-safe); else use all `features`."
+        ),
     )
     calibration: Calibration | None = Field(
         default=None,
