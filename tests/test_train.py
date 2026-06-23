@@ -372,19 +372,21 @@ def test_train_defaults_to_unscaled_bare_estimator(tmp_path: Path) -> None:
 
 
 def test_train_classification_emits_per_class_and_pr_auc(tmp_path: Path) -> None:
-    """Binary metrics include per-class P/R/F1 for both classes plus ``pr_auc``."""
+    """Binary metrics include per-class P/R/F1 and per-class ``pr_auc_<cls>``."""
     config = _make_project(tmp_path)
     train(config)
     metrics = json.loads((_run_dir(tmp_path) / "metrics.json").read_text(encoding="utf-8"))
-    # Per-class keys for both classes (labels 0 and 1).
+    # Per-class keys for both classes (labels 0 and 1), including PR-AUC.
     for cls in (0, 1):
-        for stat in ("precision", "recall", "f1"):
+        for stat in ("precision", "recall", "f1", "pr_auc"):
             key = f"{stat}_{cls}"
             assert key in metrics, key
             assert 0.0 <= metrics[key] <= 1.0
-    # PR-AUC on the positive class; separable data clears chance (prevalence 0.5).
-    assert 0.0 <= metrics["pr_auc"] <= 1.0
-    assert metrics["pr_auc"] >= 0.5
+    # Separable data clears chance for both positive-class choices (prevalence 0.5).
+    assert metrics["pr_auc_0"] >= 0.5
+    assert metrics["pr_auc_1"] >= 0.5
+    # The bare positive-only ``pr_auc`` is gone — replaced by the per-class pair.
+    assert "pr_auc" not in metrics
 
 
 def test_train_classification_refuses_empty_features(tmp_path: Path) -> None:
