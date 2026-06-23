@@ -1,0 +1,21 @@
+{
+  "run_id": "006_class_weight_recall",
+  "started_at": "2026-06-23T19:35:27.527802Z",
+  "finished_at": "2026-06-23T19:35:27.706873Z",
+  "duration_s": 0.179071,
+  "git": {
+    "sha": "27a422f72c586017c0c29be863817bc8cbbe5d32",
+    "branch": "feat/exp006-class-weight-recall",
+    "dirty": false
+  },
+  "uv_lock_sha256": "864a8680254d129d6e14a96648ceeb3fd8ebba3f137ce1a6c7b6919ecb9df1a9",
+  "python": "3.14.2",
+  "platform": "darwin-arm64",
+  "toolkit": {
+    "name": "cellclf",
+    "version": "0.1.0"
+  },
+  "seed": 4,
+  "config_path": "experiments/006_class_weight_recall.yaml",
+  "config_sha256": "cb7378ca658261ba3fed332cf4d773ed57958e11f63c59594390118d0d497120"
+}

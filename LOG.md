@@ -11,6 +11,52 @@ Each entry should answer:
 
 ---
 
+## 006_class_weight_recall — 2026-06-23 — minority recall on the full cohort
+
+**Hypothesis.** exp005 left a question open: `class_weight=balanced` barely moved
+ROC AUC (it's threshold-free), but its *intended* job is to recover the minority
+normal class — which we couldn't see without per-class metrics (now added in
+PR #18). This re-runs the same sweep to read `recall_0` (normal recall) directly.
+I expect: (1) `recall_0` to rise materially under `balanced` — inverse-frequency
+weighting pushes the decision threshold toward the 9%-minority class; (2)
+`precision_0` to fall in exchange (more normals flagged, more false positives);
+(3) ROC AUC and `pr_auc` to stay ~flat (both ranking-based, threshold-free), so
+the whole effect is a threshold shift, not better separation. Open question:
+whether `recall_0` was already high unweighted — if the classes are this
+separable, weighting may add little.
+
+**Change.** `experiments/006_class_weight_recall.yaml` — config identical to
+`005_full_cohort` (full cohort, scaled, `C=0.1`, `class_weight` ∈ {none,
+balanced} × 3 seeds, 6 leaves). The only difference from 005 is that the toolkit
+now emits per-class precision/recall/f1 + `pr_auc`.
+
+**Result.** `results/006_class_weight_recall/` — 6 leaves. Mean ± sd over 3 seeds
+(class 0 = normal, the ~9% minority; class 1 = tumor):
+
+| class_weight | recall_0 | precision_0 | f1_0 | recall_1 | ROC AUC | pr_auc |
+|---|---|---|---|---|---|---|
+| none     | 0.841 ± 0.041 | 0.906 ± 0.004 | 0.872 ± 0.024 | 0.991 ± 0.000 | 0.988 | 0.999 |
+| balanced | 0.986 ± 0.020 | 0.546 ± 0.028 | 0.702 ± 0.019 | 0.914 ± 0.011 | 0.987 | 0.999 |
+
+**Interpretation / next steps.** Question answered, all three predictions held.
+`balanced` lifts **normal recall 0.84 → 0.99** (1), but **normal precision
+collapses 0.91 → 0.55** (2) — so it catches nearly every normal at the cost of
+flagging far more tumors as normal (`recall_1` drops 0.99 → 0.91). Net `f1_0`
+actually *falls* (0.87 → 0.70), so weighting is **not a free win**. ROC AUC and
+PR-AUC are unchanged (0.99 / 0.999), confirming it's a pure **threshold shift**,
+not better separation (3) — you'd get the same trade-off curve by tuning the
+decision threshold instead of reweighting. Whether `balanced` is worth it depends
+on the cost asymmetry (a missed normal vs a false normal flag), which is a
+domain call, not a metric one.
+
+One caveat the metrics exposed: `pr_auc` is 0.999 because it's computed with the
+**majority** (tumor) as the positive class, so it's near-trivial here and says
+little about minority detection — a more honest imbalance metric would put normal
+as positive. Follow-ups: (a) emit PR-AUC for the minority class too; (b) the open
+threads — calibration (#2, now on realistic data) and exp001's gene-count sweep.
+
+---
+
 ## 005_full_cohort — 2026-06-23 — full imbalanced cohort
 
 **Hypothesis.** Everything in 001–004 ran on the balanced 113/113 toy draw; this
