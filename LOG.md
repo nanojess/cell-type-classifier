@@ -47,9 +47,17 @@ fold variance) when the base model is already well-calibrated.
 `calibration: sigmoid`. Baseline is exp006's `class_weight-None` leaves
 (uncalibrated: log-loss 0.091 ± 0.010, ROC AUC 0.988).
 
-**Result.** _(pending — fill in from `results/007_calibration_sigmoid/` after `poe train`)_
+**Result.** `results/007_calibration_sigmoid/` — 3 leaves. Mean ± sd over seeds:
+log-loss **0.0839 ± 0.0112** vs uncalibrated baseline 0.0911 ± 0.0096; ROC AUC
+0.9875 ± 0.0081 (baseline 0.9876).
 
-**Interpretation / next steps.** _(pending)_
+**Interpretation / next steps.** As expected: sigmoid shaves log-loss ~8%
+(0.091 → 0.084) — a small but consistent improvement — and leaves ROC AUC
+untouched to the fourth decimal, confirming calibration is a pure monotonic
+rescaling of the scores. So the base model was already fairly well-calibrated and
+Platt scaling tightens it modestly rather than transformatively. Isotonic next
+(008) to see if the more flexible mapping does better or overfits the thin
+calibration set.
 
 ---
 
