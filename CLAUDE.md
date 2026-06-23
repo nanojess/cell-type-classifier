@@ -109,6 +109,13 @@ These run-loop rules are load-bearing — do not work around them:
   independent yet reproducible.
 - **Run `uv run poe check-all` before every commit** — format, lint, types,
   tests, schema, and data-manifest integrity must all pass.
+- **A new committed data input needs a `.gitignore` negation, not just a
+  MANIFEST entry.** `data/processed/*` is gitignored except explicit
+  `!data/processed/<file>` negations, so `git add -A` silently skips an
+  un-negated frame while the MANIFEST still references it. `check-data` then
+  passes locally (the file is on disk) but fails in CI (it isn't tracked). When
+  adding an input: add the negation, commit the file, and confirm `git ls-files`
+  lists it.
 
 ## Coding conventions
 
