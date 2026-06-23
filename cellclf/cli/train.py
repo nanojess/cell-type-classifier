@@ -455,8 +455,9 @@ def _train_classification(
         ``n_test``, ``n_classes``, ``accuracy``, per-class
         ``precision_<cls>`` / ``recall_<cls>`` / ``f1_<cls>``, and (when the
         estimator supports ``predict_proba``) ``log_loss``, plus ``roc_auc``
-        and ``pr_auc`` for binary tasks. Experiment identity (model name,
-        label, calibration) lives in ``config.resolved.yaml``, not here.
+        and per-class ``pr_auc_<cls>`` for binary tasks. Experiment identity
+        (model name, label, calibration) lives in ``config.resolved.yaml``,
+        not here.
 
     Raises:
         SystemExit: With code ``1`` when the config has an empty
@@ -540,11 +541,15 @@ def _train_classification(
             # Binary ROC AUC against the positive-class column.
             # ``classes_[1]`` is by sklearn convention the positive class.
             metrics["roc_auc"] = float(roc_auc_score(y_test, y_proba[:, 1]))
-            # PR-AUC (average precision) on the positive class — more
-            # informative than ROC AUC under heavy class imbalance.
-            metrics["pr_auc"] = float(
-                average_precision_score(y_test, y_proba[:, 1], pos_label=classes[1])
-            )
+            # Per-class PR-AUC (average precision): ``pr_auc_<cls>`` takes class
+            # ``cls`` as positive. Under heavy imbalance the *minority* class's
+            # PR-AUC is the honest metric — the majority's is near-trivial — and
+            # which class is minority depends on the data, so emit both. Column
+            # ``idx`` of ``y_proba`` is P(class == ``classes[idx]``).
+            for idx, cls in enumerate(classes):
+                metrics[f"pr_auc_{cls}"] = float(
+                    average_precision_score(y_test, y_proba[:, idx], pos_label=cls)
+                )
             y_score = pd.Series(y_proba[:, 1], dtype=float)
         else:
             y_score = pd.Series([float("nan")] * len(y_test), dtype=float)
