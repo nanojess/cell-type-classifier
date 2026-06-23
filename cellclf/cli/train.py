@@ -53,8 +53,10 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
+    average_precision_score,
     confusion_matrix,
     log_loss,
+    precision_recall_fscore_support,
     roc_auc_score,
 )
 from sklearn.model_selection import train_test_split
@@ -450,10 +452,11 @@ def _train_classification(
 
     Returns:
         The metrics dict — the fitted result only: ``n_train``,
-        ``n_test``, ``n_classes``, ``accuracy``, and (when the estimator
-        supports ``predict_proba``) ``log_loss``, plus ``roc_auc`` for
-        binary tasks. Experiment identity (model name, label,
-        calibration) lives in ``config.resolved.yaml``, not here.
+        ``n_test``, ``n_classes``, ``accuracy``, per-class
+        ``precision_<cls>`` / ``recall_<cls>`` / ``f1_<cls>``, and (when the
+        estimator supports ``predict_proba``) ``log_loss``, plus ``roc_auc``
+        and ``pr_auc`` for binary tasks. Experiment identity (model name,
+        label, calibration) lives in ``config.resolved.yaml``, not here.
 
     Raises:
         SystemExit: With code ``1`` when the config has an empty
@@ -517,6 +520,18 @@ def _train_classification(
         "accuracy": float(accuracy_score(y_test, y_pred)),
     }
 
+    # Per-class precision/recall/F1 — the metrics that actually expose minority
+    # performance under class imbalance, where accuracy hides it. Keyed by class
+    # label (e.g. ``recall_0`` is normal-tissue recall). ``zero_division=0`` so a
+    # class the model never predicts scores 0 rather than warning.
+    precision, recall, f1, _ = precision_recall_fscore_support(
+        y_test, y_pred, labels=classes, average=None, zero_division=0
+    )
+    for cls, p, r, fb in zip(classes, precision, recall, f1, strict=True):
+        metrics[f"precision_{cls}"] = float(p)
+        metrics[f"recall_{cls}"] = float(r)
+        metrics[f"f1_{cls}"] = float(fb)
+
     y_score: pd.Series[float]
     if hasattr(estimator, "predict_proba"):
         y_proba = estimator.predict_proba(x_test)
@@ -525,6 +540,11 @@ def _train_classification(
             # Binary ROC AUC against the positive-class column.
             # ``classes_[1]`` is by sklearn convention the positive class.
             metrics["roc_auc"] = float(roc_auc_score(y_test, y_proba[:, 1]))
+            # PR-AUC (average precision) on the positive class — more
+            # informative than ROC AUC under heavy class imbalance.
+            metrics["pr_auc"] = float(
+                average_precision_score(y_test, y_proba[:, 1], pos_label=classes[1])
+            )
             y_score = pd.Series(y_proba[:, 1], dtype=float)
         else:
             y_score = pd.Series([float("nan")] * len(y_test), dtype=float)
