@@ -85,20 +85,25 @@ def _fetch_matrix(*, force: bool) -> None:
     _download(_MATRIX_URL, _MATRIX_PATH)
 
 
-def _build_frame(source: Path, *, n_genes: int, seed: int) -> pd.DataFrame:
-    """Build the balanced tumor/normal frame from the full counts matrix.
+def _build_frame(source: Path, *, n_genes: int, seed: int, balanced: bool = True) -> pd.DataFrame:
+    """Build the tumor/normal frame from the full counts matrix.
 
-    Keeps every solid-tissue-normal sample plus a ``seed``-fixed equal-size
-    random draw of primary tumors, then the ``n_genes`` most-variable genes
-    across those samples (tie-broken on gene id). The result is transposed to
-    sample rows x gene-feature columns with a leading ``tumor_normal`` label and
-    sorted on both axes, so a given ``(source, n_genes, seed)`` always produces
-    the same frame.
+    Keeps every solid-tissue-normal sample plus primary tumors — balanced to an
+    equal count via a ``seed``-fixed draw (the default), or all of them when
+    ``balanced`` is false — then the ``n_genes`` most-variable genes across the
+    kept samples (tie-broken on gene id). The result is transposed to sample
+    rows x gene-feature columns with a leading ``tumor_normal`` label and sorted
+    on both axes, so a given ``(source, n_genes, seed, balanced)`` always
+    produces the same frame.
 
     Args:
         source: The full Xena STAR-counts matrix (gene x sample).
         n_genes: Number of most-variable genes to retain as features.
-        seed: Seed for the balanced tumor down-sample.
+        seed: Seed for the balanced tumor down-sample (ignored when
+            ``balanced`` is false).
+        balanced: When true (default), down-sample tumors to the normal count
+            for a balanced two-class frame; when false, keep every tumor —
+            yielding the full, heavily tumor-skewed cohort.
 
     Returns:
         The sample x (``tumor_normal`` + genes) frame, indexed by sample barcode.
@@ -112,13 +117,14 @@ def _build_frame(source: Path, *, n_genes: int, seed: int) -> pd.DataFrame:
     normals = sorted(c for c, lab in labels.items() if lab == 0)
     tumors = sorted(c for c, lab in labels.items() if lab == 1)
 
-    # Balance: keep every normal, down-sample tumors to the same count.
-    # Raw `random_state=seed` is intentional here: CLAUDE.md's
+    # Balance: keep every normal, down-sample tumors to the same count — unless
+    # `balanced` is false, in which case keep every tumor (the full imbalanced
+    # cohort). Raw `random_state=seed` is intentional here: CLAUDE.md's
     # `seeding.derive`-only rule is scoped to the train run-loop; this is a
     # standalone data-prep CLI with its own `seed` arg and no ResolvedConfig.
     chosen_tumors: list[str] = (
         pd.Series(tumors).sample(n=len(normals), random_state=seed).tolist()
-        if len(tumors) > len(normals)
+        if balanced and len(tumors) > len(normals)
         else tumors
     )
     samples = sorted(normals + chosen_tumors)
@@ -179,13 +185,15 @@ def download(
     output: Path = _DEFAULT_OUTPUT,
     force: bool = False,
     update_manifest: bool = False,
+    balanced: bool = True,
 ) -> None:
     """Download TCGA-BRCA counts and build the sample tumor/normal input frame.
 
     Fetches the Xena STAR-counts matrix into ``data/raw/`` (reusing a cached
-    download unless ``--force``), then writes a balanced tumor/normal frame to
+    download unless ``--force``), then writes a tumor/normal frame to
     ``output``. The defaults reproduce the committed
-    ``data/processed/input.csv`` byte-for-byte.
+    ``data/processed/input.csv`` byte-for-byte; pass ``--no-balanced`` to build
+    the full, heavily tumor-skewed cohort instead.
 
     Args:
         n_genes: Number of most-variable genes to retain as features.
@@ -195,10 +203,12 @@ def download(
         force: Re-download the counts matrix even if it is already cached.
         update_manifest: After writing ``output``, refresh its ``sha256``/
             ``size`` in ``data/MANIFEST.yaml`` so ``poe check-data`` stays green.
+        balanced: When true (default), balance the two classes by down-sampling
+            tumors; when false, keep every tumor for the full imbalanced cohort.
     """
     out_path = output if output.is_absolute() else _PROJECT_ROOT / output
     _fetch_matrix(force=force)
-    frame = _build_frame(_MATRIX_PATH, n_genes=n_genes, seed=seed)
+    frame = _build_frame(_MATRIX_PATH, n_genes=n_genes, seed=seed, balanced=balanced)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     frame.to_csv(out_path)
     logger.info("wrote %s: %d samples x %d genes", out_path, len(frame), len(frame.columns) - 1)
