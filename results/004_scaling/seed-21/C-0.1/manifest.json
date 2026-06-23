@@ -1,0 +1,21 @@
+{
+  "run_id": "004_scaling",
+  "started_at": "2026-06-23T18:11:11.167287Z",
+  "finished_at": "2026-06-23T18:11:11.271576Z",
+  "duration_s": 0.104289,
+  "git": {
+    "sha": "c99d2bf123c692165e2508d83a2c421596a8837c",
+    "branch": "feat/exp004-scaling-pr",
+    "dirty": false
+  },
+  "uv_lock_sha256": "864a8680254d129d6e14a96648ceeb3fd8ebba3f137ce1a6c7b6919ecb9df1a9",
+  "python": "3.14.2",
+  "platform": "darwin-arm64",
+  "toolkit": {
+    "name": "cellclf",
+    "version": "0.1.0"
+  },
+  "seed": 21,
+  "config_path": "experiments/004_scaling.yaml",
+  "config_sha256": "e185362cfcd6a60111b460b24d9a5afe4d56821bdca365683723f1772a9c8dff"
+}
