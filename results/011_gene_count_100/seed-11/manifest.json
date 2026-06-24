@@ -1,10 +1,10 @@
 {
   "run_id": "011_gene_count_100",
-  "started_at": "2026-06-23T20:13:08.951532Z",
-  "finished_at": "2026-06-23T20:13:09.068265Z",
-  "duration_s": 0.116733,
+  "started_at": "2026-06-24T16:30:50.634250Z",
+  "finished_at": "2026-06-24T16:30:50.751729Z",
+  "duration_s": 0.117479,
   "git": {
-    "sha": "bf64389e7bb5c5bf739766aa85bdc63fb58e88af",
+    "sha": "3d5be58e3a78281303928dec2afa78f8be35cf76",
     "branch": "feat/exp009-011-gene-count",
     "dirty": false
   },
