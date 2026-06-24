@@ -1,6 +1,6 @@
 # Results index
 
-[results.csv](results.csv) — 80 run(s).
+[results.csv](results.csv) — 89 run(s).
 
 | Run | Started | Duration (s) | Seed | Git | Config |
 |---|---|---|---|---|---|
@@ -84,3 +84,12 @@
 | [`011_gene_count_100/seed-11`](011_gene_count_100/seed-11/) | 2026-06-24T16:30:50.634250Z | 0.117479 | 11 | `3d5be58e3a78` | `experiments/011_gene_count_100.yaml` |
 | [`011_gene_count_100/seed-18`](011_gene_count_100/seed-18/) | 2026-06-24T16:30:50.510444Z | 0.122643 | 18 | `3d5be58e3a78` | `experiments/011_gene_count_100.yaml` |
 | [`011_gene_count_100/seed-4`](011_gene_count_100/seed-4/) | 2026-06-24T16:30:50.337680Z | 0.17163 | 4 | `3d5be58e3a78` | `experiments/011_gene_count_100.yaml` |
+| [`012_gene_count_50w/seed-11`](012_gene_count_50w/seed-11/) | 2026-06-24T16:56:27.411646Z | 0.117276 | 11 | `71acbbd3e01f` | `experiments/012_gene_count_50w.yaml` |
+| [`012_gene_count_50w/seed-18`](012_gene_count_50w/seed-18/) | 2026-06-24T16:56:27.295532Z | 0.114564 | 18 | `71acbbd3e01f` | `experiments/012_gene_count_50w.yaml` |
+| [`012_gene_count_50w/seed-4`](012_gene_count_50w/seed-4/) | 2026-06-24T16:56:27.108848Z | 0.184433 | 4 | `71acbbd3e01f` | `experiments/012_gene_count_50w.yaml` |
+| [`013_gene_count_100w/seed-11`](013_gene_count_100w/seed-11/) | 2026-06-24T16:56:31.031311Z | 0.116231 | 11 | `5a32a7a874d0` | `experiments/013_gene_count_100w.yaml` |
+| [`013_gene_count_100w/seed-18`](013_gene_count_100w/seed-18/) | 2026-06-24T16:56:30.908637Z | 0.121626 | 18 | `5a32a7a874d0` | `experiments/013_gene_count_100w.yaml` |
+| [`013_gene_count_100w/seed-4`](013_gene_count_100w/seed-4/) | 2026-06-24T16:56:30.737879Z | 0.169651 | 4 | `5a32a7a874d0` | `experiments/013_gene_count_100w.yaml` |
+| [`014_gene_count_200w/seed-11`](014_gene_count_200w/seed-11/) | 2026-06-24T16:56:34.671260Z | 0.119795 | 11 | `e6128e6df026` | `experiments/014_gene_count_200w.yaml` |
+| [`014_gene_count_200w/seed-18`](014_gene_count_200w/seed-18/) | 2026-06-24T16:56:34.551355Z | 0.118874 | 18 | `e6128e6df026` | `experiments/014_gene_count_200w.yaml` |
+| [`014_gene_count_200w/seed-4`](014_gene_count_200w/seed-4/) | 2026-06-24T16:56:34.375654Z | 0.174503 | 4 | `e6128e6df026` | `experiments/014_gene_count_200w.yaml` |

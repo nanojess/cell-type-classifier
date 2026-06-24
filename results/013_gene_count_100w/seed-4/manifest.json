@@ -1,0 +1,21 @@
+{
+  "run_id": "013_gene_count_100w",
+  "started_at": "2026-06-24T16:56:30.737879Z",
+  "finished_at": "2026-06-24T16:56:30.907530Z",
+  "duration_s": 0.169651,
+  "git": {
+    "sha": "5a32a7a874d0d7243309394fcae7ee4ee30383c8",
+    "branch": "feat/exp012-015-wide-gene-sweep",
+    "dirty": false
+  },
+  "uv_lock_sha256": "864a8680254d129d6e14a96648ceeb3fd8ebba3f137ce1a6c7b6919ecb9df1a9",
+  "python": "3.14.2",
+  "platform": "darwin-arm64",
+  "toolkit": {
+    "name": "cellclf",
+    "version": "0.1.0"
+  },
+  "seed": 4,
+  "config_path": "experiments/013_gene_count_100w.yaml",
+  "config_sha256": "c58e95506f695281400d5ff771d6827c7cd9d18c7dde3399818771d9fdb65a8f"
+}
