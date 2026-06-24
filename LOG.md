@@ -31,9 +31,33 @@ imbalance and interactions differently) but I'd bet log-loss is *worse* for RF
 scaling since trees are scale-invariant). `model.name` isn't a sweep axis, hence
 two experiments rather than one.
 
-**Result.** _(pending — fill in from `results/01{5,6}_*/` after `poe train`)_
+**Result.** `results/015_full_lr/`, `016_full_rf/` — 3 seeds, full cohort, 20
+genes. Mean ± sd (class 0 = minority normal):
 
-**Interpretation / next steps.** _(pending)_
+| model | ROC AUC | pr_auc_0 | log-loss | accuracy | recall_0 | precision_0 | f1_0 |
+|---|---|---|---|---|---|---|---|
+| LR (scaled, C=0.1) | 0.988 ± 0.008 | 0.921 ± 0.030 | 0.091 ± 0.010 | 0.977 ± 0.004 | 0.841 ± 0.041 | 0.906 ± 0.004 | 0.872 ± 0.024 |
+| RandomForest (300) | 0.993 ± 0.004 | 0.952 ± 0.020 | 0.077 ± 0.009 | 0.971 ± 0.006 | 0.768 ± 0.089 | 0.922 ± 0.059 | 0.832 ± 0.042 |
+
+**Interpretation / next steps.** A genuinely split decision. RF **wins every
+threshold-free metric** — ROC AUC (+0.005), minority PR-AUC (+0.031), and log-loss
+(0.077 vs 0.091) — so there is *some* nonlinear/interaction signal in the 20 genes
+that LR can't capture, and (contra my hypothesis) RF's 300-tree-averaged
+probabilities are *better* calibrated here, not worse. But LR **wins every
+default-threshold metric** — accuracy, minority recall (0.841 vs 0.768), f1_0 —
+because at the 0.5 cutoff RF is more conservative about calling the minority class.
+That recall gap is a *threshold* artifact, not a ranking one: RF's higher pr_auc_0
+means a tuned threshold should recover (and beat) LR's minority recall. So the
+honest read is **RF has a modest real edge on ranking/probability quality, LR is
+better out-of-the-box at the default threshold**, and the gaps are small (ROC AUC
+within ~1 sd). The signal is *mostly* linear with a thin nonlinear layer RF
+exploits.
+
+Caveats: 20 genes and ~23 test normals, so the +0.031 PR-AUC edge is suggestive,
+not definitive; RF was untuned beyond `n_estimators=300`. Worth-it follow-ups if
+this thread continues: tune RF's threshold/depth, and re-run at the headroom edge
+across more seeds for tighter CIs. But the practical takeaway stands — the linear
+baseline was not leaving much on the table.
 
 ---
 

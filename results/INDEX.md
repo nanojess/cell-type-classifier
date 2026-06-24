@@ -1,6 +1,6 @@
 # Results index
 
-[results.csv](results.csv) — 92 run(s).
+[results.csv](results.csv) — 95 run(s).
 
 | Run | Started | Duration (s) | Seed | Git | Config |
 |---|---|---|---|---|---|
@@ -96,3 +96,6 @@
 | [`015_full_lr/seed-11`](015_full_lr/seed-11/) | 2026-06-24T19:17:21.450068Z | 0.123239 | 11 | `5397d0011665` | `experiments/015_full_lr.yaml` |
 | [`015_full_lr/seed-18`](015_full_lr/seed-18/) | 2026-06-24T19:17:21.327920Z | 0.120352 | 18 | `5397d0011665` | `experiments/015_full_lr.yaml` |
 | [`015_full_lr/seed-4`](015_full_lr/seed-4/) | 2026-06-24T19:17:21.116437Z | 0.209324 | 4 | `5397d0011665` | `experiments/015_full_lr.yaml` |
+| [`016_full_rf/seed-11`](016_full_rf/seed-11/) | 2026-06-24T19:17:26.020138Z | 0.514077 | 11 | `a82b7d591739` | `experiments/016_full_rf.yaml` |
+| [`016_full_rf/seed-18`](016_full_rf/seed-18/) | 2026-06-24T19:17:25.504482Z | 0.514571 | 18 | `a82b7d591739` | `experiments/016_full_rf.yaml` |
+| [`016_full_rf/seed-4`](016_full_rf/seed-4/) | 2026-06-24T19:17:24.989779Z | 0.513237 | 4 | `a82b7d591739` | `experiments/016_full_rf.yaml` |
