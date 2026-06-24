@@ -1,0 +1,21 @@
+{
+  "run_id": "010_gene_count_50",
+  "started_at": "2026-06-24T16:30:46.960283Z",
+  "finished_at": "2026-06-24T16:30:47.075211Z",
+  "duration_s": 0.114928,
+  "git": {
+    "sha": "449f65cd0cddfc78605ede7da7ec0099fae59a16",
+    "branch": "feat/exp009-011-gene-count",
+    "dirty": false
+  },
+  "uv_lock_sha256": "864a8680254d129d6e14a96648ceeb3fd8ebba3f137ce1a6c7b6919ecb9df1a9",
+  "python": "3.14.2",
+  "platform": "darwin-arm64",
+  "toolkit": {
+    "name": "cellclf",
+    "version": "0.1.0"
+  },
+  "seed": 11,
+  "config_path": "experiments/010_gene_count_50.yaml",
+  "config_sha256": "ccb50d68461a5836b71d52b2d13660d196189e4b15645073e96c27378dd52424"
+}

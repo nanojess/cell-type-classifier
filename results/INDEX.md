@@ -1,6 +1,6 @@
 # Results index
 
-[results.csv](results.csv) — 71 run(s).
+[results.csv](results.csv) — 80 run(s).
 
 | Run | Started | Duration (s) | Seed | Git | Config |
 |---|---|---|---|---|---|
@@ -75,3 +75,12 @@
 | [`008_calibration_isotonic/seed-11`](008_calibration_isotonic/seed-11/) | 2026-06-23T19:52:36.347673Z | 0.179289 | 11 | `c059aac76e6c` | `experiments/008_calibration_isotonic.yaml` |
 | [`008_calibration_isotonic/seed-18`](008_calibration_isotonic/seed-18/) | 2026-06-23T19:52:36.218746Z | 0.127848 | 18 | `c059aac76e6c` | `experiments/008_calibration_isotonic.yaml` |
 | [`008_calibration_isotonic/seed-4`](008_calibration_isotonic/seed-4/) | 2026-06-23T19:52:36.042474Z | 0.175145 | 4 | `c059aac76e6c` | `experiments/008_calibration_isotonic.yaml` |
+| [`009_gene_count_20/seed-11`](009_gene_count_20/seed-11/) | 2026-06-24T16:28:46.242681Z | 0.11188 | 11 | `54faec930c8d` | `experiments/009_gene_count_20.yaml` |
+| [`009_gene_count_20/seed-18`](009_gene_count_20/seed-18/) | 2026-06-24T16:28:46.124038Z | 0.116985 | 18 | `54faec930c8d` | `experiments/009_gene_count_20.yaml` |
+| [`009_gene_count_20/seed-4`](009_gene_count_20/seed-4/) | 2026-06-24T16:28:45.927387Z | 0.194013 | 4 | `54faec930c8d` | `experiments/009_gene_count_20.yaml` |
+| [`010_gene_count_50/seed-11`](010_gene_count_50/seed-11/) | 2026-06-24T16:30:46.960283Z | 0.114928 | 11 | `449f65cd0cdd` | `experiments/010_gene_count_50.yaml` |
+| [`010_gene_count_50/seed-18`](010_gene_count_50/seed-18/) | 2026-06-24T16:30:46.839833Z | 0.119409 | 18 | `449f65cd0cdd` | `experiments/010_gene_count_50.yaml` |
+| [`010_gene_count_50/seed-4`](010_gene_count_50/seed-4/) | 2026-06-24T16:30:46.667396Z | 0.171267 | 4 | `449f65cd0cdd` | `experiments/010_gene_count_50.yaml` |
+| [`011_gene_count_100/seed-11`](011_gene_count_100/seed-11/) | 2026-06-24T16:30:50.634250Z | 0.117479 | 11 | `3d5be58e3a78` | `experiments/011_gene_count_100.yaml` |
+| [`011_gene_count_100/seed-18`](011_gene_count_100/seed-18/) | 2026-06-24T16:30:50.510444Z | 0.122643 | 18 | `3d5be58e3a78` | `experiments/011_gene_count_100.yaml` |
+| [`011_gene_count_100/seed-4`](011_gene_count_100/seed-4/) | 2026-06-24T16:30:50.337680Z | 0.17163 | 4 | `3d5be58e3a78` | `experiments/011_gene_count_100.yaml` |

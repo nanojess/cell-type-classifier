@@ -11,6 +11,63 @@ Each entry should answer:
 
 ---
 
+## 009–011_gene_count — 2026-06-23 — gene-count sweep (leakage-safe)
+
+**Hypothesis.** exp001's open thread: does adding genes beyond the ~20 we've used
+help? Now testable cleanly with leakage-safe selection (PR #23) — top-N by
+variance on the *train split only*, from a shared 100-gene candidate pool. exp005
+already hit ROC AUC ≈ 0.99 with 20 genes, so I expect ROC AUC near its ceiling
+with little headroom from more genes. The more interesting axis is the **minority
+class**, now visible via `pr_auc_0` (PR #22): extra genes might carry
+normal-tissue signal that lifts minority PR-AUC even if overall AUC is saturated.
+Risk: with `C=0.1` regularization fixed, 100 features on ~975 training rows could
+start to overfit (rising log-loss). Honestly expect a plateau — 20 genes may
+already capture most of the separable signal.
+
+**Change.** New 100-gene full-cohort candidate frame `input_full_wide.csv`
+(+ MANIFEST, gitignore negation). Three experiments — `009_gene_count_20`,
+`010_gene_count_50`, `011_gene_count_100` — identical (full cohort, scaled,
+`C=0.1`, 3 seeds) except `n_features` ∈ {20, 50, 100}. `n_features` is top-level,
+not a sweep axis, hence three experiments. Caveat: the 100-gene pool was itself
+variance-selected over the whole cohort, so pool membership carries mild leakage;
+only the within-pool top-N pick is train-safe.
+
+**Result.** `results/009_gene_count_20/`, `010_gene_count_50/`,
+`011_gene_count_100/` — 3 seeds each. Mean ± sd (class 0 = minority normal):
+
+| n_genes | ROC AUC | pr_auc_0 (minority) | log-loss | recall_0 | precision_0 | f1_0 |
+|---|---|---|---|---|---|---|
+| 20  | 0.987 ± 0.009 | 0.923 ± 0.033 | 0.090 ± 0.011 | 0.841 ± 0.054 | 0.921 ± 0.021 | 0.878 ± 0.031 |
+| 50  | 0.998 ± 0.002 | 0.989 ± 0.011 | 0.043 ± 0.006 | 0.957 ± 0.036 | 0.943 ± 0.021 | 0.949 ± 0.027 |
+| 100 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.022 ± 0.003 | 1.000 ± 0.000 | 0.959 ± 0.033 | 0.979 ± 0.017 |
+
+(`pr_auc_1`, majority-tumor-positive, is a trivial ~0.999–1.000 at every gene
+count — `pr_auc_0` is the metric that discriminates, vindicating PR #22.)
+
+**Interpretation / next steps.** Hypothesis was wrong — there's no plateau:
+**every metric improves monotonically and substantially with gene count.** Log-loss
+drops 4× (0.090 → 0.022), ROC AUC saturates to 1.000, and — the real story —
+the **minority class improves on every axis at once**: minority PR-AUC
+(`pr_auc_0`) 0.92 → 1.00, normal recall 0.84 → 1.00 *and* precision 0.92 → 0.96,
+lifting f1_0 0.88 → 0.98. That's categorically
+different from exp006's `class_weight` lever, which bought recall only by
+trading away precision (a threshold shift); here more genes give genuinely
+**better separation**, not a re-balanced threshold. No overfitting at 100
+features (`C=0.1` holds; log-loss keeps falling). Net reframing of the whole
+arc: `C`, scaling, class weighting, and calibration were all second-order
+polish — **gene count was the first-order lever all along**, and the 20-gene
+baseline was leaving real minority-class signal on the table.
+
+Caveats: (1) the 100-gene pool was variance-selected over the whole cohort, so
+pool membership carries mild leakage — the AUC=1.000 / pr_auc_0=1.000 endpoint is
+likely a touch optimistic, though the monotonic trend is unambiguous; (2) the
+1.000 endpoints rest on ~23 normals in the test split, so they're "caught them
+all" on small minority numbers. Next: push the pool wider (200+ genes) to find
+where it actually plateaus, and ideally a leakage-clean pool (select candidates
+on train only, not the whole cohort).
+
+---
+
 ## 008_calibration_isotonic — 2026-06-23 — isotonic calibration on the full cohort
 
 **Hypothesis.** The exp007 twin with isotonic instead of sigmoid calibration.
