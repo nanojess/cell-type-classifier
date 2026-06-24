@@ -1,0 +1,39 @@
+# RF-vs-LR comparison (B-side: random forest). Identical to exp015 except the
+# estimator: random_forest, and no scaling (trees are scale-invariant). Tests
+# whether the 20 genes carry nonlinear tumor/normal signal LR can't capture.
+name: full_rf
+description: "Full cohort, 20 genes: random forest vs exp015 logistic regression."
+scale_features: false
+label: tumor_normal
+input: data/processed/input_full.csv
+features:
+  - ENSG00000110484.7
+  - ENSG00000124935.4
+  - ENSG00000134184.13
+  - ENSG00000134240.12
+  - ENSG00000143556.9
+  - ENSG00000148513.18
+  - ENSG00000153002.12
+  - ENSG00000159763.4
+  - ENSG00000160182.3
+  - ENSG00000162989.5
+  - ENSG00000166509.12
+  - ENSG00000170099.6
+  - ENSG00000170419.11
+  - ENSG00000172551.11
+  - ENSG00000181092.10
+  - ENSG00000196616.14
+  - ENSG00000213759.10
+  - ENSG00000235123.5
+  - ENSG00000235687.9
+  - ENSG00000244468.1
+
+split:
+  test_size: 0.2
+
+seed: [4, 18, 11]
+
+model:
+  name: random_forest
+  params:
+    n_estimators: 300

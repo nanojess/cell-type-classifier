@@ -11,6 +11,32 @@ Each entry should answer:
 
 ---
 
+## 015–016_rf_vs_lr — 2026-06-24 — does a nonlinear model beat LR?
+
+**Hypothesis.** Every result so far is from logistic regression — a linear model.
+This adds the second estimator (random_forest, #27) to ask whether the 20 genes
+carry **nonlinear** tumor/normal signal LR can't see. Run on the full cohort at
+**20 genes** deliberately: at 100 genes LR already saturates to ~1.0 (exp011/013),
+leaving no headroom, whereas at 20 genes LR has clear room (exp006: recall_0 0.84,
+log-loss 0.09). My expectation is that RF will **roughly match, not beat** LR — the
+exp004/006 evidence (scaling/regularization being second-order, clean linear
+separation) suggests the signal is largely linear, so a nonlinear model mostly
+adds variance, not signal. RF could edge ahead on minority recall (trees handle
+imbalance and interactions differently) but I'd bet log-loss is *worse* for RF
+(less calibrated than LR's probabilities).
+
+**Change.** Two experiments, identical (full cohort, `input_full.csv` 20 genes,
+3 seeds 4/18/11) except the estimator: `015_full_lr` (logistic_regression, scaled,
+`C=0.1` — LR's best) vs `016_full_rf` (random_forest, `n_estimators=300`, no
+scaling since trees are scale-invariant). `model.name` isn't a sweep axis, hence
+two experiments rather than one.
+
+**Result.** _(pending — fill in from `results/01{5,6}_*/` after `poe train`)_
+
+**Interpretation / next steps.** _(pending)_
+
+---
+
 ## pool-leakage quantification — 2026-06-24 — analysis (no train run)
 
 **Question.** exp009-014 carried a standing caveat: the candidate gene pool was
