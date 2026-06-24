@@ -11,6 +11,49 @@ Each entry should answer:
 
 ---
 
+## pool-leakage quantification — 2026-06-24 — analysis (no train run)
+
+**Question.** exp009-014 carried a standing caveat: the candidate gene pool was
+variance-selected over the *whole* cohort (in `download`), so pool membership
+isn't leakage-safe even though the `n_features` top-k pick is. After a design
+pass (options: train-time selection from the raw 60,660-gene matrix; a large
+committed pool; or quantify-and-document), the chosen route was to **measure**
+the pool leakage rather than re-architect the train path around a 132 MB
+gitignored raw matrix — disproportionate for a demo repo.
+
+**Method.** `scripts/measure_pool_leakage.py` (out-of-band; reads the gitignored
+raw matrix, not part of `poe train`/`check-all`). For each seed (4/18/11) it
+builds the full cohort across *all* 60,660 genes, makes the same stratified
+split, and compares two top-k picks: **clean** (top-k by train-split variance
+over all genes — fully leakage-free) vs **pipeline** (whole-cohort top-`pool`
+first, then top-k by train variance — what exp009-014 did). Reports gene-set
+overlap and the held-out metric gap (pipeline − clean).
+
+**Result.** Leakage is **immaterial**:
+
+| pool | k | gene overlap | ΔAUC | Δlog-loss | Δpr_auc_0 |
+|---|---|---|---|---|---|
+| 100 | 20  | 100.0% | +0.0000 | +0.0000 | +0.0000 |
+| 100 | 50  | 100.0% | +0.0000 | +0.0000 | +0.0000 |
+| 100 | 100 | 97.7%  | +0.0002 | −0.0032 | +0.0024 |
+| 200 | 20/50/100 | 100.0% | +0.0000 | +0.0000 | +0.0000 |
+
+**Interpretation.** For the 200-gene pool (exp012-014) the whole-cohort pool
+picked **exactly** the genes leakage-free train-only selection would have, at
+every k — identical gene sets, zero metric gap. For the 100-gene pool
+(exp009-011) the only daylight is the degenerate k==pool case (k=100 *is* the
+whole pool), where ~2 genes differ and the metric impact is sub-0.01 and not
+even systematically in the leaky direction. So the top tumor/normal genes are so
+dominant and stable that train-only ranking recovers them regardless of the
+pool — **the pool-selection caveat is resolved: exp009-014's results are not
+inflated by it.** What remains is the *separate, unfixable-without-more-data*
+caveat that the 1.000 endpoints rest on ~23 test normals (small-sample
+optimism), not leakage. Net: gene-count conclusions stand. No further pool work
+warranted; option A (raw-matrix train path) would add real complexity for a
+confirmed-negligible effect.
+
+---
+
 ## 012–014_gene_count_wide — 2026-06-24 — plateau / overfitting sweep
 
 **Hypothesis.** exp009-011 saturated every metric by 100 genes (drawn from a
