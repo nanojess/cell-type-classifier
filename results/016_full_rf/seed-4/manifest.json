@@ -1,0 +1,21 @@
+{
+  "run_id": "016_full_rf",
+  "started_at": "2026-06-24T19:17:24.989779Z",
+  "finished_at": "2026-06-24T19:17:25.503016Z",
+  "duration_s": 0.513237,
+  "git": {
+    "sha": "a82b7d5917399f066abad4897db9ec1a19ab2c17",
+    "branch": "feat/exp015-016-rf-vs-lr",
+    "dirty": false
+  },
+  "uv_lock_sha256": "864a8680254d129d6e14a96648ceeb3fd8ebba3f137ce1a6c7b6919ecb9df1a9",
+  "python": "3.14.2",
+  "platform": "darwin-arm64",
+  "toolkit": {
+    "name": "cellclf",
+    "version": "0.1.0"
+  },
+  "seed": 4,
+  "config_path": "experiments/016_full_rf.yaml",
+  "config_sha256": "0f13a376e9478127681bf771d22dc364710496d092703c04db0ce3273fde9dd1"
+}
