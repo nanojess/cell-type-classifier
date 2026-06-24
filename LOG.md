@@ -11,6 +11,31 @@ Each entry should answer:
 
 ---
 
+## 012–014_gene_count_wide — 2026-06-24 — plateau / overfitting sweep
+
+**Hypothesis.** exp009-011 saturated every metric by 100 genes (drawn from a
+100-gene pool), with log-loss *still falling* at 100 — so the curve hadn't
+clearly turned over. This widens the candidate pool to 200 genes and tests
+`n_features` ∈ {50, 100, 200} on it. I expect: (1) 50 and 100 to roughly
+reproduce exp010/011 (≈0.99 / ≈1.00 ROC AUC, low log-loss) — a sanity check that
+drawing from a wider pool doesn't change the top genes much; (2) going to 200 to
+**stop helping and likely start to overfit** — with `C=0.1` fixed and ~975 train
+rows, 200 features is a much richer model, so I'd expect log-loss to flatten or
+*rise* at 200 even as ROC AUC stays pinned near 1.0. If 200 is still strictly
+better, the signal is more distributed across genes than I think.
+
+**Change.** New 200-gene full-cohort candidate frame `input_full_wide200.csv`
+(+ MANIFEST, gitignore negation). Three experiments — `012_gene_count_50w`,
+`013_gene_count_100w`, `014_gene_count_200w` — identical (full cohort, scaled,
+`C=0.1`, 3 seeds) except `n_features` ∈ {50, 100, 200}, leakage-safe top-N on the
+train split. Same whole-cohort-pool-selection caveat as exp009-011.
+
+**Result.** _(pending — fill in from `results/01{2,3,4}_*/` after `poe train`)_
+
+**Interpretation / next steps.** _(pending)_
+
+---
+
 ## 009–011_gene_count — 2026-06-23 — gene-count sweep (leakage-safe)
 
 **Hypothesis.** exp001's open thread: does adding genes beyond the ~20 we've used
