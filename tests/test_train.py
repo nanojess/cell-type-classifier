@@ -421,6 +421,36 @@ def test_train_n_features_above_count_uses_all(tmp_path: Path) -> None:
     assert model.n_features_in_ == n_all
 
 
+def test_train_random_forest_estimator(tmp_path: Path) -> None:
+    """``model.name: random_forest`` fits a RandomForestClassifier with valid metrics."""
+    import joblib
+    from sklearn.ensemble import RandomForestClassifier
+
+    config = _make_project(tmp_path)
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
+    # Small forest keeps the test fast; the synthetic data is linearly separable.
+    cfg["model"] = {"name": "random_forest", "params": {"n_estimators": 25}}
+    config.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    _commit_all(tmp_path, "random forest")
+    train(config)
+    model = joblib.load(_run_dir(tmp_path) / "intermediate" / "model.joblib")
+    assert isinstance(model, RandomForestClassifier)
+    metrics = json.loads((_run_dir(tmp_path) / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["accuracy"] >= 0.9
+    assert 0.5 <= metrics["roc_auc"] <= 1.0
+
+
+def test_classifier_rejects_unknown_model_name(tmp_path: Path) -> None:
+    """An unsupported ``model.name`` fails fast rather than silently no-op-ing."""
+    config = _make_project(tmp_path)
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
+    cfg["model"] = {"name": "xgboost", "params": {}}
+    config.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    _commit_all(tmp_path, "bogus model")
+    with pytest.raises(ValueError, match="unknown classification model_name"):
+        train(config)
+
+
 def test_train_classification_refuses_empty_features(tmp_path: Path) -> None:
     """Empty ``features:`` on a classification config bails before clobbering results."""
     config = _make_project(tmp_path)

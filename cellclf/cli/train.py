@@ -50,6 +50,7 @@ import pandas as pd
 import yaml
 from pydantic import ValidationError
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
@@ -348,10 +349,11 @@ def _write_resolved_config(config: ResolvedConfig, path: Path) -> None:
 def _classifier(name: str, params: Mapping[str, Any], seed: int) -> Any:
     """Instantiate the classifier named ``name`` with ``params``.
 
-    The v1 registry holds a single entry: ``logistic_regression`` →
-    :class:`sklearn.linear_model.LogisticRegression`. Adding a new
-    estimator means a key here plus at least one happy-path test in
-    ``tests/test_train.py``.
+    The registry maps ``model.name`` to an sklearn estimator:
+    ``logistic_regression`` → :class:`~sklearn.linear_model.LogisticRegression`
+    and ``random_forest`` → :class:`~sklearn.ensemble.RandomForestClassifier`.
+    Adding a new estimator means a key here plus at least one happy-path test
+    in ``tests/test_train.py``.
 
     Args:
         name: ``model.name`` from the resolved config.
@@ -369,8 +371,11 @@ def _classifier(name: str, params: Mapping[str, Any], seed: int) -> Any:
     """
     if name == "logistic_regression":
         return LogisticRegression(random_state=seed, **params)
+    if name == "random_forest":
+        return RandomForestClassifier(random_state=seed, **params)
     raise ValueError(
-        f"unknown classification model_name {name!r}; v1 supports: 'logistic_regression'"
+        f"unknown classification model_name {name!r}; "
+        f"supported: 'logistic_regression', 'random_forest'"
     )
 
 
