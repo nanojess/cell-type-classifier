@@ -30,9 +30,37 @@ better, the signal is more distributed across genes than I think.
 `C=0.1`, 3 seeds) except `n_features` ∈ {50, 100, 200}, leakage-safe top-N on the
 train split. Same whole-cohort-pool-selection caveat as exp009-011.
 
-**Result.** _(pending — fill in from `results/01{2,3,4}_*/` after `poe train`)_
+**Result.** `results/012_gene_count_50w/`, `013_gene_count_100w/`,
+`014_gene_count_200w/` — 3 seeds each, 200-gene pool. Mean ± sd:
 
-**Interpretation / next steps.** _(pending)_
+| n_features | ROC AUC | pr_auc_0 | log-loss | recall_0 | precision_0 | f1_0 |
+|---|---|---|---|---|---|---|
+| 50  | 0.998 ± 0.002 | 0.989 ± 0.011 | 0.043 ± 0.006 | 0.957 ± 0.036 | 0.943 ± 0.021 | 0.949 ± 0.027 |
+| 100 | 1.000 ± 0.000 | 0.999 ± 0.002 | 0.023 ± 0.006 | 0.986 ± 0.020 | 0.946 ± 0.039 | 0.965 ± 0.026 |
+| 200 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.018 ± 0.001 | 0.986 ± 0.020 | 0.973 ± 0.038 | 0.979 ± 0.017 |
+
+The 50- and 100-gene rows match exp010/011 (the 100-pool runs) to within noise —
+drawing from a 200-pool picks the same top genes at a given `n_features`.
+
+**Interpretation / next steps.** Prediction (1) held — the wider pool reproduces
+exp010/011, a clean robustness check that top-variance gene picks are stable.
+Prediction (2) was **wrong**: 200 features does *not* overfit. Log-loss keeps
+falling (0.043 → 0.023 → 0.018), precision_0 even rises (0.943 → 0.973), and ROC
+AUC / pr_auc_0 stay pinned at 1.000 — `C=0.1` regularization absorbs 200 features
+on ~975 train rows without a penalty. So the picture is a **soft plateau**: the
+ranking metrics (AUC, PR-AUC) saturate at ~1.000 by 100 genes (they can't exceed
+1), while log-loss still inches down past 100 — more genes keep adding
+confidence/calibration value, just with diminishing returns and no overfitting
+cliff in [50, 200]. Practical takeaway: ~100 genes captures essentially all the
+discriminative signal here; beyond that is marginal polish.
+
+The standing caveat is now the load-bearing one: every 1.000 rests on a
+whole-cohort-variance-selected pool **and** ~23 test normals, so the absolute
+saturation is near-certainly optimistic — the *relative* trends (stability across
+pool width, no overfitting) are the trustworthy part. The honest next thread is
+the leakage-clean pool: select candidate genes on the train split only (not the
+whole cohort), which needs either an all-genes frame or train-time selection from
+the raw matrix — a real toolkit change, worth its own design pass.
 
 ---
 
