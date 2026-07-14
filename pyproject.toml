@@ -13,10 +13,10 @@ dependencies = [
   "jinja2>=3.1",
   # Pandera validates dataframe shapes at the train/report boundaries; pandas
   # is its frame backend (see cellclf/schemas/).
-  "pandera>=0.32.0",
+  "pandera>=0.32.1",
   # Capped <3: PyCharm's DataFrame viewer reads pandas internals that changed
   # in 3.0 and can't render 3.x frames. 2.2.x is the last viewer-compatible line.
-  "pandas>=2.0,<3",
+  "pandas>=3.0.3,<4",
   # `seaborn` owns the figure conventions in `cellclf/figures.py`
   # (theme, DPI, deterministic palette). Pulls `matplotlib` transitively.
   "seaborn>=0.13",
@@ -43,14 +43,14 @@ packages = ["cellclf"]
 dev = [
   "pytest>=9.1.1",
   "pytest-cov>=5.0",
-  "ruff>=0.15.18",
-  "mypy>=1.11",
-  "poethepoet>=0.30",
-  "check-jsonschema>=0.29",
+  "ruff>=0.15.21",
+  "mypy>=2.3.0",
+  "poethepoet>=0.48.0",
+  "check-jsonschema>=0.37.4",
   "types-PyYAML>=6.0",
   # Type stubs for pandas so `schemas/` and its tests pass mypy --strict;
   # pandera ships its own `py.typed`, pandas does not.
-  "pandas-stubs>=2.0,<3",
+  "pandas-stubs>=3.0.3.260530,<4",
 ]
 
 [tool.ruff]
