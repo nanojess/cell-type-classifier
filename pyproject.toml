@@ -16,7 +16,7 @@ dependencies = [
   "pandera>=0.32.0",
   # Capped <3: PyCharm's DataFrame viewer reads pandas internals that changed
   # in 3.0 and can't render 3.x frames. 2.2.x is the last viewer-compatible line.
-  "pandas>=2.0,<3",
+  "pandas>=2.0,<4",
   # `seaborn` owns the figure conventions in `cellclf/figures.py`
   # (theme, DPI, deterministic palette). Pulls `matplotlib` transitively.
   "seaborn>=0.13",
@@ -50,7 +50,7 @@ dev = [
   "types-PyYAML>=6.0",
   # Type stubs for pandas so `schemas/` and its tests pass mypy --strict;
   # pandera ships its own `py.typed`, pandas does not.
-  "pandas-stubs>=2.0,<3",
+  "pandas-stubs>=2.0,<4",
 ]
 
 [tool.ruff]
